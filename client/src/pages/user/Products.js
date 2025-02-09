@@ -7,7 +7,6 @@ import DynamicHelmet from "../../components/Common/DynamicHelmet";
 
 function Products() {
   const [products, setProducts] = useState([]);
-  const imageBaseURL = `${process.env.REACT_APP_API}/api/v1/product/product-image`;
 
   // Get all products
   const getAllProducts = async () => {
@@ -59,8 +58,8 @@ function Products() {
             <div key={item._id} className="product-card">
               <img
                 className="product-image"
-                src={`${imageBaseURL}/${item._id}`}
-                alt={item?.name || "Product Image"}
+                src={item.image.url}
+                alt={item.image.publicId || "Product Image"}
               />
               <div className="product-details">
                 <h5 className="product-name">{item?.name}</h5>
