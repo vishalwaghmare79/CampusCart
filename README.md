@@ -2,7 +2,7 @@
 
 A marketplace where students buy and sell used books, gadgets and equipment.
 
-**Live demo:** https://campuscarts.netlify.app (the API runs on a free host, so the first request can take up to a minute)
+**Live demo:** https://campuscart.fly.dev (the server sleeps when idle, so the first visit can take a few seconds)
 
 ## Features
 
