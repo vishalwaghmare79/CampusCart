@@ -1,26 +1,28 @@
 import multer from "multer";
 import cloudinary from "../config/cloudinary.js";
 import fs from "fs";
-import path from "path";
+import os from "os";
+import crypto from "crypto";
 
-// Ensure the uploads directory exists
-const uploadDir = path.join(path.resolve(), "backend/src/uploads");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Files only wait here until they are sent to Cloudinary.
+const uploadDir = os.tmpdir();
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
-    cb(null, Date.now() + "-" + file.originalname);
+    cb(null, crypto.randomUUID());
   },
 });
 
 const upload = multer({
   storage: storage,
   limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (/^image\/(jpeg|png|webp)$/.test(file.mimetype)) return cb(null, true);
+    cb(Object.assign(new Error("Only JPEG, PNG and WebP images are allowed"), { status: 400 }));
+  },
 });
 
 const uploadImage = (req, res, next) => {
@@ -40,7 +42,7 @@ const uploadImage = (req, res, next) => {
       return next(error);
     }
 
-    req.file.path = result.url;
+    req.file.path = result.secure_url;
     req.file.filename = result.public_id;
     next();
   });

@@ -35,7 +35,13 @@ export const removeWishlistController = async (req, res) => {
     
     try {
       const { id } = req.params; 
-      const item = await Wishlist.findByIdAndDelete(id);      
+      const item = await Wishlist.findOneAndDelete({ _id: id, userId: req.user._id });
+      if (!item) {
+        return res.status(404).send({
+          success: false,
+          message: 'Wishlist item not found',
+        });
+      }
   
       res.status(200).send({
         success: true,

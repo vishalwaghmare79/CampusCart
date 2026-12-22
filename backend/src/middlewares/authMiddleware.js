@@ -16,6 +16,11 @@ export const requireSignIn = async (req, res, next) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // Signing in again is required after a password reset.
+    if (user.passwordChangedAt && decoded.iat < Math.floor(user.passwordChangedAt / 1000)) {
+      return res.status(401).json({ message: "Token is not valid" });
+    }
+
     req.user = {
       _id: user._id,
       role: user.role,

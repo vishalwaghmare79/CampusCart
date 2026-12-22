@@ -33,11 +33,29 @@ const userSchema = new mongoose.Schema({
   {
     type: String
   },
-  otpExpires: 
-  { 
-    type: Date 
+  otpExpires: {
+    type: Date
+  },
+  otpAttempts: {
+    type: Number,
+    default: 0
+  },
+  passwordChangedAt: {
+    type: Date
   }
-}, { timestamps: true });
+}, {
+  timestamps: true,
+  // Secrets never leave the API, even if a whole user document is returned by mistake.
+  toJSON: {
+    transform: (doc, ret) => {
+      delete ret.password;
+      delete ret.otp;
+      delete ret.otpExpires;
+      delete ret.otpAttempts;
+      return ret;
+    }
+  }
+});
 
 export const User = mongoose.model('User', userSchema);
 

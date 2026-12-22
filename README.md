@@ -1,131 +1,75 @@
 # CampusCart
 
-**CampusCart** is an E-commerce platform specifically designed for students to buy and sell used items like books, gadgets, and equipment. The goal is to promote sustainability by allowing students to pass on their items to juniors, fostering a community-driven marketplace within educational institutions. This project is a demonstration of my full-stack development skills, with a focus on user experience and functional efficiency.
+A marketplace where students buy and sell used books, gadgets and equipment.
+
+**Live demo:** https://campuscarts.netlify.app (the API runs on a free host, so the first request can take up to a minute)
 
 ## Features
 
-- **User Authentication:** Secure login and signup functionality to protect user data.
-- **Product Listings and Categories:** Browse through various product categories, making it easy to find what you need.
-- **Shopping Cart:** Add items to your cart and proceed to a seamless checkout experience.
-- **Wishlist:** Save items for later purchase.
-- **Secure Payments:** Integrated with the Braintree API for safe and reliable payments.
-- **Order Tracking:** Keep track of orders after purchasing.
-- **Responsive Design:** Built with pure CSS using Flexbox and Grid, ensuring smooth performance across devices.
+- List items for sale with photos, categories, price and stock
+- Browse by category, search, and save items to a wishlist
+- Cart and checkout with Razorpay (test mode)
+- Order history for buyers
+- Password reset by email OTP
+- Admin tools for categories and products
 
-CampusCart demonstrates my ability to build a robust web application using modern technologies, focusing on both frontend and backend integration.
+## Tech stack
 
-## Technologies Used
+| Part | Technology |
+|---|---|
+| Frontend | React 19, Vite, React Router, Context API, Tailwind CSS, Ant Design |
+| Backend | Node.js, Express 5, Mongoose |
+| Database | MongoDB |
+| Services | Razorpay (payments), Cloudinary (images), Gmail (OTP emails) |
+| Tests | Node test runner, Supertest, in-memory MongoDB |
 
-### Frontend:
-- **React.js** for a dynamic and interactive user interface.
-- **Context API** for managing the application’s state effectively.
-- **Pure CSS (Flexbox and Grid)** for creating a fully responsive layout without external libraries.
+## How checkout works
 
-### Backend:
-- **Node.js** and **Express.js** for server-side logic and API handling.
-- **MongoDB** for efficient and scalable database management.
+1. The browser sends only product IDs and quantities.
+2. The API reads prices from the database, checks stock, creates a Razorpay order and saves a pending order.
+3. After payment, the API verifies Razorpay's signature and confirms the order once, even if the request repeats.
+4. Stock is reduced atomically. If the last item has already sold, the order is marked **Refund Due**.
 
-### Payment Integration:
-- **Braintree API** for handling secure transactions, ensuring user confidence during payments.
+## Security
 
-### Additional Tools:
-- **JWT (JSON Web Tokens)** for secure user authentication.
-- **Axios** for handling API requests between the frontend and backend.
+- Passwords are hashed with bcrypt and never returned by the API
+- Reset codes are hashed, expire after 10 minutes, allow five attempts and work once
+- Resetting a password ends existing sessions
+- Sign-in and reset routes are rate limited
+- Users can change only their own listings and wishlist
 
-## Why CampusCart?
+## Run locally
 
-CampusCart is more than just an E-commerce platform—it's built specifically for the student community. By creating a simple and intuitive platform, I aimed to address the needs of students who want to buy or sell items they no longer need. This project highlights my ability to develop full-stack web applications with a strong focus on practical use cases.
+You need Node.js 20.19 or later and MongoDB.
 
-## Installation and Setup
+```bash
+git clone https://github.com/vishalwaghmare79/CampusCart.git
+cd CampusCart
 
-### Prerequisites:
-Ensure you have Node.js, MongoDB, and a Braintree Sandbox account for payment integration.
+# API: http://localhost:5000
+cd backend
+npm install
+cp .env.example .env    # then fill in the values
+npm run dev
 
-### Steps:
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/campuscart.git
-   cd campuscart
-   ```
-
-2. **Install dependencies:**
-
-   - Backend:
-     ```bash
-     cd server
-     npm install
-     ```
-
-   - Frontend:
-     ```bash
-     cd client
-     npm install
-     ```
-
-3. **Set up environment variables:**
-
-   In the `server` folder, create a `.env` file with the following content:
-
-   ```bash
-   MONGO_URI=your_mongodb_connection_string
-   JWT_SECRET=your_jwt_secret_key
-   BRAINTREE_MERCHANT_ID=your_braintree_merchant_id
-   BRAINTREE_PUBLIC_KEY=your_braintree_public_key
-   BRAINTREE_PRIVATE_KEY=your_braintree_private_key
-   ```
-
-4. **Run the application:**
-
-   - **Backend:** 
-     ```bash
-     cd server
-     npm start
-     ```
-
-   - **Frontend:**
-     ```bash
-     cd client
-     npm start
-     ```
-
-   The app will be available on `http://localhost:3000`.
-
-## Project Highlights
-
-- **Responsive Design with Pure CSS:** No external CSS libraries were used. The layout is fully responsive using CSS Grid and Flexbox, ensuring smooth performance across devices.
-- **Full-Stack Development:** Combines a dynamic React.js frontend with a Node.js/Express backend and MongoDB for database management.
-- **Secure Payment Integration:** The Braintree API ensures that all transactions are secure and efficient.
-- **Efficient State Management:** Context API allows for smooth data handling across components.
-- **Real-World Application:** Designed with practicality in mind, CampusCart can be easily adopted by any student community.
-
-## What's Next?
-
-This project is ready for practical use, with the potential for future enhancements like email notifications for order confirmations and updates.
-
-## Project Structure
-
-```
-CampusCart/
-│
-├── client/               # Frontend React app
-│   ├── public/           # Public assets and index.html
-│   ├── src/              # React components and logic
-│   │   ├── components/   # UI components
-│   │   ├── context/      # State management using Context API
-│   │   ├── pages/        # Application pages (Home, Cart, etc.)
-│   │   └── utils/        # Helper functions (API calls, etc.)
-│   └── package.json      # Client dependencies
-│
-├── server/               # Backend Express app
-│   ├── controllers/      # API route controllers
-│   ├── models/           # MongoDB models
-│   ├── routes/           # API routes
-│   └── config/           # Configurations (DB, Braintree, etc.)
-│
-└── README.md             # Project documentation
+# Website: http://localhost:5173 (in a second terminal)
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-## Why This Project?
+## Tests
 
-CampusCart is a reflection of my technical skills and ability to think through real-world problems. The project emphasizes my strengths in frontend and backend development, and it's designed to be practical and user-friendly. It’s a project I am proud to showcase as part of my portfolio for future employment.
+```bash
+cd backend
+npm test
+```
+
+The first run downloads a MongoDB test binary. No external accounts are needed.
+
+## Known limits
+
+- Payment is confirmed by the browser after checkout. A Razorpay webhook would also cover buyers who close the page early.
+- Refunds are flagged, not sent automatically.
+- The admin pages for managing orders and users are not built yet.

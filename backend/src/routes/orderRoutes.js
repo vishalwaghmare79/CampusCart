@@ -5,7 +5,7 @@ import { requireSignIn } from "../middlewares/authMiddleware.js";
 const router = express.Router();
 
 // Base URL: localhost:3000/api/v1/order
-router.post("/create-order", createOrderController);  // Initiate Payment
+router.post("/create-order", requireSignIn, createOrderController);  // Initiate Payment
 router.post("/verify-payment", requireSignIn, verifyPaymentController); // Verify Payment & Place Order
 router.get("/get-order",requireSignIn, getOrderController);
 

@@ -84,10 +84,8 @@ export const updateProductController = async (req, res) => {
 
       let updatedImage = product.image;
       if (file) {
-          const result = await cloudinary.uploader.upload(file.path, {
-              folder: "products",
-          });
-          updatedImage = { url: result.secure_url, publicId: result.public_id };
+          // uploadImage has already sent the file to Cloudinary.
+          updatedImage = { url: file.path, publicId: file.filename };
       }
 
       const updatedProduct = await Product.findByIdAndUpdate(
@@ -101,7 +99,7 @@ export const updateProductController = async (req, res) => {
               shipping,
               image: updatedImage,
           },
-          { new: true }
+          { returnDocument: "after", runValidators: true }
       );
 
       res.status(200).send({
@@ -325,10 +323,12 @@ export const searchProductController = async (req, res) => {
       });
     }
 
+    // Escaped so user input is matched as plain text, not run as a pattern.
+    const pattern = keyword.trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const filter = {
       $or: [
-        { name: { $regex: keyword, $options: "i" } },
-        { description: { $regex: keyword, $options: "i" } },
+        { name: { $regex: pattern, $options: "i" } },
+        { description: { $regex: pattern, $options: "i" } },
       ],
       ...(userId && { createdBy: { $ne: userId } }),
     };

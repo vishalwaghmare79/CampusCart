@@ -9,7 +9,7 @@ import PaymentSummary from "../components/PaymentSummary";
 function CartPage() {
   const { cart, removeFromCart, clearCart } = useCart();
   const auth = localStorage.getItem("auth");
-  const token = auth ? JSON.parse(auth).token : null; 
+  const { token = null, user = null } = auth ? JSON.parse(auth) : {};
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
@@ -22,7 +22,10 @@ function CartPage() {
   const handlePayment = async () => {
     setLoading(true);
     try {
-      const orderData = await createOrder(total);
+      const orderData = await createOrder(
+        cart.map((item) => ({ productId: item._id, quantity: item.quantity || 1 })),
+        token
+      );
       if (orderData.success) {
         handlePaymentVerify(orderData.order);
       } else {
@@ -30,7 +33,7 @@ function CartPage() {
       }
     } catch (error) {
       console.log(error);
-      toast.error("Payment processing failed");
+      toast.error(error.response?.data?.message || "Payment processing failed");
     } finally {
       setLoading(false);
     }
@@ -38,7 +41,7 @@ function CartPage() {
 
   const handlePaymentVerify = async (data) => {
     const options = {
-      key: import.meta.env.RAZORPAY_KEY_ID,
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: data.amount,
       currency: data.currency,
       name: "Campus Cart!",
@@ -50,11 +53,6 @@ function CartPage() {
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
             razorpay_signature: response.razorpay_signature,
-            amount: total,
-            items: cart.map((item) => ({
-              productId: item._id,
-              quantity: item.quantity || 1,
-            })),
           };
 
           const verifyData = await verifyPayment(paymentData, token);
@@ -65,7 +63,7 @@ function CartPage() {
           }
         } catch (error) {
           console.log(error);
-          toast.error("Payment verification failed");
+          toast.error(error.response?.data?.message || "Payment verification failed");
         }
       },
       theme: {
@@ -84,7 +82,7 @@ function CartPage() {
           <div className="md:col-span-1">
             <div className="bg-white p-6 rounded-lg shadow-md mb-6">
               <h2 className="text-xl font-bold mb-4">Shipping Address</h2>
-              <p>123 Main St, Springfield, IL, 62704</p>
+              <p>{user?.address || "No address saved. The seller will contact you to arrange delivery."}</p>
             </div>
             <PaymentSummary total={total} handlePayment={handlePayment} loading={loading} />
           </div>

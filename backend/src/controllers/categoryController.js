@@ -69,7 +69,7 @@ export const updateCategoryController = async (req, res) => {
         name, 
         image: updatedImage 
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     res.status(200).send({

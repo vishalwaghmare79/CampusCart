@@ -20,6 +20,6 @@ router.get('/user-products',requireSignIn, getUserProductsController); // get pr
 
 router.get("/admin/products", requireSignIn, getAllProductsForAdminController); // get all products for admin
 
-router.get('/search/:keyword', searchProductController) // search product
+router.get('/search/:keyword', verifyLogin, searchProductController) // search product
 
 export const productRoutes = router;

@@ -1,20 +1,35 @@
 import mongoose from "mongoose";
 
-const OrderSchema = new mongoose.Schema({
-  user: { type: String,  required: true },
-  items: [
-    {
-      productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
-      quantity: { type: Number, default: 1 },
+const OrderSchema = new mongoose.Schema(
+  {
+    user: { type: String, required: true, index: true },
+    items: [
+      {
+        productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
+        // Name and price at the time of purchase, so later edits do not change old orders.
+        name: { type: String },
+        price: { type: Number },
+        quantity: { type: Number, default: 1 },
+      },
+    ],
+    total: { type: Number, required: true },
+    razorpayOrderId: { type: String, unique: true, sparse: true },
+    paymentId: { type: String },
+    status: {
+      type: String,
+      default: "Pending Payment",
+      enum: [
+        "Pending Payment",
+        "Order Placed",
+        "Processing",
+        "Shipped",
+        "Delivered",
+        "Cancelled",
+        "Refund Due",
+      ],
     },
-  ],
-  total: { type: Number, required: true },
-  paymentId: { type: String, required: true },
-  status: {
-    type: String,
-    default: "Order Placed",
-    enum: ["Order Placed", "Processing", "Shipped", "Delivered", "Cancelled"],
   },
-}, { timestamps: true });
+  { timestamps: true }
+);
 
-export const Order = mongoose.model('Order', OrderSchema);
+export const Order = mongoose.model("Order", OrderSchema);

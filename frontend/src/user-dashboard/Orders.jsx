@@ -73,7 +73,7 @@ const Orders = () => {
                     <li key={item._id} className="text-gray-600">
                       <div className="flex flex-col md:flex-row md:space-x-4">
                         <span>
-                          <strong>Product ID:</strong> {item.productId}
+                          <strong>Product:</strong> {item.name || item.productId}
                         </span>
                         <span>
                           <strong>Quantity:</strong> {item.quantity}

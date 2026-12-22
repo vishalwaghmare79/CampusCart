@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema(
     },
     price: {
       type: Number,
+      min: 1,
       required: true,
     },
     category: {
@@ -21,6 +22,7 @@ const productSchema = new mongoose.Schema(
     },
     quantity: {
       type: Number,
+      min: 0,
       required: true,
     },
     image: {

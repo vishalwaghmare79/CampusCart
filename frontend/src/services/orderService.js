@@ -2,11 +2,13 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-export const createOrder = async (total) => {
+export const createOrder = async (items, token) => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/order/create-order`, {
-      total,
-    });
+    const response = await axios.post(
+      `${API_BASE_URL}/order/create-order`,
+      { items },
+      { headers: { Authorization: token } }
+    );
     return response.data;
   } catch (error) {
     throw error;
