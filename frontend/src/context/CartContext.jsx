@@ -39,10 +39,12 @@ export const CartProvider = ({ children }) => {
   const clearCart = () => setCart([]);
 
   // A saved cart can be days old, so prices and stock are refreshed from the current listings.
-  const syncCart = useCallback((products) => {
+  // Only the items that were looked up change, and any that are missing are no longer for sale.
+  const syncCart = useCallback((products, ids) => {
     const current = new Map(products.map((product) => [product._id, product]));
     setCart((items) =>
       items.map((item) => {
+        if (!ids.includes(item._id)) return item;
         const product = current.get(item._id);
         const stock = product?.quantity ?? 0;
         return {

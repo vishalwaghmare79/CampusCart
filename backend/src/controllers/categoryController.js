@@ -91,6 +91,7 @@ export const getCategoryController = async (req, res) => {
   try {
     const categories = await Category.find();
 
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=600");
     res.status(200).send({
       success: true,
       message: "All categories retrieved successfully.",

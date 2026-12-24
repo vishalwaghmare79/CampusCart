@@ -38,7 +38,7 @@ const SaleCard = ({ sale, onAction }) => {
   };
 
   return (
-    <li className="rounded-xl border border-line p-5 sm:p-6">
+    <li className="rounded-xl border border-line bg-raised p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <h2 className="font-semibold">{sale.items.map((item) => `${item.name} × ${item.quantity}`).join(", ")}</h2>
@@ -168,7 +168,7 @@ const Sales = () => {
       {!failed && !data && <Loading label="Loading sales" />}
       {!failed && data && (
         <>
-          <dl className="mb-8 grid grid-cols-2 divide-x divide-line rounded-xl border border-line">
+          <dl className="mb-8 grid grid-cols-2 divide-x divide-line rounded-xl border border-line bg-raised">
             {[
               ["Ready to pay out", data.earnings.available],
               ["Held until handover", data.earnings.held],

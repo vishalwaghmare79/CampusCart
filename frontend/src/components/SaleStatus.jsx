@@ -1,5 +1,5 @@
 const STYLES = {
-  "Awaiting Handover": "bg-notice-soft text-notice",
+  "Awaiting Handover": "bg-sun-soft text-ink",
   Completed: "bg-accent-soft text-accent-strong",
   "Refund Due": "bg-danger-soft text-danger",
 };

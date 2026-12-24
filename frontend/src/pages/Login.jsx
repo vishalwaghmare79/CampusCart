@@ -37,7 +37,7 @@ const Login = () => {
       footer={
         <>
           New to CampusCart?{" "}
-          <Link to="/register" className={authLinkClass}>
+          <Link to="/register" state={location.state} className={authLinkClass}>
             Create an account
           </Link>
         </>

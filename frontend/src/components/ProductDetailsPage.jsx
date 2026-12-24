@@ -5,12 +5,29 @@ import { Heart, MapPin, ShieldCheck } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import useCart from "../hooks/useCart";
 import usePageTitle from "../hooks/usePageTitle";
+import useProducts from "../hooks/useProducts";
 import useWishlist from "../hooks/useWishlist";
 import { getProductById } from "../services/productService";
 import { formatRupees } from "../utils/format";
 import { imageUrl } from "../utils/images";
+import { ProductGrid } from "./ProductCard";
 import { Button, ButtonLink } from "./ui/Button";
 import { EmptyState, Loading, LoadError } from "./ui/States";
+
+const SimilarItems = ({ product }) => {
+  const { products } = useProducts({ category: product.category._id, limit: 5 });
+  const others = products.filter((item) => item._id !== product._id).slice(0, 4);
+  if (others.length === 0) return null;
+
+  return (
+    <section aria-labelledby="similar" className="mt-16 border-t border-line pt-10">
+      <h2 id="similar" className="mb-6 text-2xl font-bold tracking-tight">
+        More in {product.category.name}
+      </h2>
+      <ProductGrid products={others} />
+    </section>
+  );
+};
 
 const ProductDetailsPage = () => {
   const { id } = useParams();
@@ -137,6 +154,7 @@ const ProductDetailsPage = () => {
           </ul>
         </div>
       </div>
+      {product.category && <SimilarItems key={product._id} product={product} />}
     </div>
   );
 };

@@ -8,7 +8,7 @@ import useAuth from "../hooks/useAuth";
 import useCart from "../hooks/useCart";
 import usePageTitle from "../hooks/usePageTitle";
 import { createOrder, verifyPayment } from "../services/orderService";
-import { getAllProducts } from "../services/productService";
+import { getProductsByIds } from "../services/productService";
 import { getErrorMessage } from "../utils/errors";
 import { formatRupees } from "../utils/format";
 import { imageUrl } from "../utils/images";
@@ -85,9 +85,13 @@ const CartPage = () => {
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
-    getAllProducts().then((res) => {
-      if (res.success) syncCart(res.products);
+    const ids = cart.map((item) => item._id);
+    if (ids.length === 0) return;
+    getProductsByIds(ids).then((res) => {
+      if (res.success) syncCart(res.products, ids);
     });
+    // Once per visit is enough. The API checks prices and stock again at payment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncCart]);
 
   const total = cart.reduce((sum, item) => (item.stock === 0 ? sum : sum + item.price * item.quantity), 0);
@@ -157,7 +161,7 @@ const CartPage = () => {
           ))}
         </ul>
 
-        <section aria-labelledby="summary" className="self-start rounded-xl border border-line p-6 lg:sticky lg:top-24">
+        <section aria-labelledby="summary" className="self-start rounded-xl border border-line bg-raised p-6 lg:sticky lg:top-24">
           <h2 id="summary" className="sr-only">
             Summary
           </h2>

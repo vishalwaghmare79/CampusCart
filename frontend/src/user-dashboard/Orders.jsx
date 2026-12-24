@@ -31,7 +31,7 @@ const SaleSection = ({ sale, onCancel }) => (
           <span className="font-medium">Pickup: </span>
           {sale.pickup?.at ? formatPickup(sale.pickup) : "waiting for the seller to suggest a place and time"}
         </p>
-        <div className="mt-4 rounded-xl bg-accent-soft p-5">
+        <div className="mt-4 rounded-xl bg-sun p-5">
           <p className="text-sm font-medium">Your handover code</p>
           <p className="mt-1 text-3xl font-bold tracking-[0.2em]">{sale.handoverCode}</p>
           <p className="mt-2 max-w-prose text-sm">
@@ -97,7 +97,7 @@ const Orders = () => {
       {!failed && orders?.length > 0 && (
         <ul className="space-y-5">
           {orders.map((order) => (
-            <li key={order._id} className="rounded-xl border border-line p-5 sm:p-6">
+            <li key={order._id} className="rounded-xl border border-line bg-raised p-5 sm:p-6">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4 text-sm text-muted">
                 <h2>
                   {formatRupees(order.total)} paid on {formatDate(order.createdAt)}

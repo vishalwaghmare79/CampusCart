@@ -1,25 +1,31 @@
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { ProductGrid, ProductGridSkeleton } from "../components/ProductCard";
 import { Button, ButtonLink } from "../components/ui/Button";
 import { inputStyles } from "../components/ui/buttonStyles";
+import Pagination from "../components/ui/Pagination";
 import { EmptyState, LoadError } from "../components/ui/States";
-import useCatalog from "../hooks/useCatalog";
+import useCategories from "../hooks/useCategories";
 import usePageTitle from "../hooks/usePageTitle";
+import useProducts from "../hooks/useProducts";
 
-const SORTS = {
-  low: (a, b) => a.price - b.price,
-  high: (a, b) => b.price - a.price,
-};
+const SEARCH_DELAY_MS = 300;
 
 const ProductPage = () => {
   usePageTitle("Browse items");
-  const { status, products, categories, reload } = useCatalog();
   // Filters live in the address, so results can be shared and the back button works.
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const categoryId = params.get("category") ?? "";
   const sort = params.get("sort") ?? "";
+  const categories = useCategories();
+  const { status, products, totalProducts, page, totalPages, refreshing, reload } = useProducts({
+    q: query.trim(),
+    category: categoryId,
+    sort,
+    page: params.get("page") ?? "",
+  });
 
   const setFilter = (key, value) =>
     setParams(
@@ -27,22 +33,25 @@ const ProductPage = () => {
         const next = new URLSearchParams(current);
         if (value) next.set(key, value);
         else next.delete(key);
+        next.delete("page");
         return next;
       },
       { replace: key === "q" },
     );
 
-  const words = query.trim().toLowerCase();
-  const results = products.filter(
-    (product) =>
-      (!categoryId || product.category?._id === categoryId) &&
-      (!words || `${product.name} ${product.description}`.toLowerCase().includes(words)),
-  );
-  if (SORTS[sort]) results.sort((a, b) => (a.quantity === 0) - (b.quantity === 0) || SORTS[sort](a, b));
+  // Typing updates the box at once, and searches after a short pause.
+  const [text, setText] = useState(query);
+  useEffect(() => setText(query), [query]);
+  useEffect(() => {
+    if (text === query) return undefined;
+    const timer = setTimeout(() => setFilter("q", text), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
 
   const chip = (active) =>
     `min-h-10 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors ${
-      active ? "border-ink bg-ink text-white" : "border-line hover:border-ink"
+      active ? "border-accent bg-accent text-white" : "border-line bg-raised hover:border-accent"
     }`;
 
   return (
@@ -60,8 +69,8 @@ const ProductPage = () => {
             type="search"
             aria-label="Search items"
             placeholder="Search books, gadgets, furniture"
-            value={query}
-            onChange={(event) => setFilter("q", event.target.value)}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
             className={`${inputStyles} pl-10`}
           />
         </div>
@@ -111,10 +120,15 @@ const ProductPage = () => {
         {status === "ready" && (
           <>
             <p role="status" className="mb-5 text-sm text-muted">
-              {results.length} {results.length === 1 ? "item" : "items"}
+              {totalProducts} {totalProducts === 1 ? "item" : "items"}
             </p>
-            {results.length > 0 ? (
-              <ProductGrid products={results} />
+            {products.length > 0 ? (
+              <>
+                <div aria-busy={refreshing} className={`transition-opacity ${refreshing ? "opacity-50" : ""}`}>
+                  <ProductGrid products={products} />
+                </div>
+                <Pagination page={page} totalPages={totalPages} />
+              </>
             ) : query || categoryId ? (
               <EmptyState
                 title="No items match"

@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { Loading } from "./components/ui/States";
+import useScrollMemory from "./hooks/useScrollMemory";
 import Footer from "./layouts/Footer";
 import Navbar from "./layouts/Navbar";
 import Home from "./pages/Home";
@@ -25,17 +26,14 @@ const Wishlist = lazy(() => import("./user-dashboard/Wishlist"));
 const Profile = lazy(() => import("./user-dashboard/Profile"));
 const ManageCategory = lazy(() => import("./admin-dashboard/ManageCategory"));
 
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+const ScrollMemory = () => {
+  useScrollMemory();
   return null;
 };
 
 const App = () => (
   <Router>
-    <ScrollToTop />
+    <ScrollMemory />
     <ToastContainer position="top-center" autoClose={4000} hideProgressBar limit={3} />
     <div className="flex min-h-dvh flex-col">
       <Navbar />

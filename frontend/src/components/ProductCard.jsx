@@ -17,6 +17,8 @@ const ProductCard = ({ product, eager = false }) => {
       <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
         <img
           src={imageUrl(image?.url, 600)}
+          srcSet={[300, 450, 600].map((width) => `${imageUrl(image?.url, width)} ${width}w`).join(", ")}
+          sizes="(min-width: 1024px) 265px, (min-width: 768px) 33vw, 50vw"
           alt=""
           loading={eager ? "eager" : "lazy"}
           className={`size-full object-cover mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02] ${
@@ -24,7 +26,7 @@ const ProductCard = ({ product, eager = false }) => {
           }`}
         />
         {soldOut && (
-          <span className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-1 text-sm font-medium">Sold out</span>
+          <span className="absolute bottom-2 left-2 rounded-md bg-raised px-2 py-1 text-sm font-medium">Sold out</span>
         )}
       </div>
       <h3 className="mt-3 font-medium leading-snug">
@@ -41,7 +43,7 @@ const ProductCard = ({ product, eager = false }) => {
           aria-pressed={saved}
           aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
           onClick={() => toggleWishlist(_id)}
-          className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-white hover:text-accent"
+          className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-raised hover:text-accent"
         >
           <Heart size={20} strokeWidth={1.75} className={saved ? "fill-accent text-accent" : ""} aria-hidden="true" />
         </button>

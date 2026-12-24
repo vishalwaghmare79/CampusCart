@@ -55,6 +55,8 @@ export const createApp = ({ authLimit = 100, resetLimit = 20 } = {}) => {
   app.use("/api", (req, res) => res.status(404).json({ success: false, message: "Not found" }));
 
   const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
+  // Built files have a hash in their name, so a changed file always has a new address.
+  app.use("/assets", express.static(path.join(publicDir, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
   app.use(express.static(publicDir));
   app.use((req, res) => res.sendFile(path.join(publicDir, "index.html")));
 

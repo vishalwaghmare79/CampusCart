@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Search } from "lucide-react";
 import { ProductGrid, ProductGridSkeleton } from "../components/ProductCard";
-import { ButtonLink } from "../components/ui/Button";
-import { LoadError } from "../components/ui/States";
-import useCatalog from "../hooks/useCatalog";
+import { Button, ButtonLink } from "../components/ui/Button";
+import { EmptyState, LoadError } from "../components/ui/States";
+import useCategories from "../hooks/useCategories";
 import usePageTitle from "../hooks/usePageTitle";
+import useProducts from "../hooks/useProducts";
 import { imageUrl } from "../utils/images";
 
 const STEPS = [
@@ -13,102 +14,168 @@ const STEPS = [
   { title: "Share your code", text: "Give the seller your 6-digit code. Only then do they get paid." },
 ];
 
-const PaymentSteps = ({ id, className }) => (
-  <section aria-labelledby={id} className={`rounded-xl bg-accent-soft p-6 sm:p-8 ${className}`}>
-    <h2 id={id} className="text-xl font-semibold tracking-tight">
-      How your payment is protected
-    </h2>
-    <ol className="mt-5 space-y-4">
-      {STEPS.map(({ title, text }, index) => (
-        <li key={title} className="grid grid-cols-[1.5rem_1fr]">
-          <span className="font-semibold text-accent-strong" aria-hidden="true">
-            {index + 1}
-          </span>
-          <div>
-            <h3 className="font-semibold">{title}</h3>
-            <p className="mt-0.5 text-ink/80">{text}</p>
-          </div>
-        </li>
+const HeroSearch = () => {
+  const navigate = useNavigate();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const q = new FormData(event.currentTarget).get("q").trim();
+    navigate(q ? `/products?${new URLSearchParams({ q })}` : "/products");
+  };
+
+  return (
+    <form role="search" onSubmit={handleSubmit} className="mt-8 flex max-w-xl gap-2 rounded-xl bg-raised p-2">
+      <div className="relative min-w-0 flex-1">
+        <Search
+          size={20}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+        />
+        <input
+          type="search"
+          name="q"
+          aria-label="Search items"
+          placeholder="What do you need?"
+          className="h-12 w-full rounded-lg bg-transparent pl-10 pr-2 text-ink placeholder:text-muted focus-visible:outline-accent"
+        />
+      </div>
+      <Button type="submit" variant="sun" className="shrink-0">
+        Search
+      </Button>
+    </form>
+  );
+};
+
+// A picture of the pickup code a buyer gets. The steps below explain it in words.
+const CodeTicket = () => (
+  <div aria-hidden="true" className="ticket mx-auto w-full max-w-sm rotate-2 rounded-2xl bg-sun p-7 text-ink">
+    <p className="font-semibold">Your handover code</p>
+    <p className="mt-3 flex gap-1.5">
+      {"482913".split("").map((digit, index) => (
+        <span key={index} className="grid h-14 flex-1 place-items-center rounded-lg bg-raised text-3xl font-bold">
+          {digit}
+        </span>
       ))}
-    </ol>
-  </section>
+    </p>
+    <div className="mt-7 border-t-2 border-dashed border-ink/30 pt-6">
+      <p className="text-2xl font-bold leading-snug tracking-tight">Check it first. Then share the code.</p>
+      <p className="mt-2 text-ink/80">The seller is paid when they enter it.</p>
+    </div>
+  </div>
 );
 
 const Home = () => {
   usePageTitle();
-  const { status, products, categories, reload } = useCatalog();
+  const { status, products, reload } = useProducts({ limit: 8 });
+  const categories = useCategories();
 
   return (
-    <div className="page">
-      <div className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_24rem]">
-        <section>
-          <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            Buy and sell used things on campus
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">
-            Books, gadgets and hostel essentials from students near you. Sellers are paid only after you collect the
-            item.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink to="/products">Browse items</ButtonLink>
-            <ButtonLink to="/user/dashboard/sell-product" variant="secondary">
-              Sell an item
-            </ButtonLink>
-          </div>
-        </section>
-        <PaymentSteps id="how" className="hidden lg:block" />
-      </div>
-
-      {status === "error" ? (
-        <LoadError onRetry={reload}>Items could not be loaded. Check your connection.</LoadError>
-      ) : (
-        <>
-          <section aria-labelledby="latest">
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <h2 id="latest" className="text-2xl font-semibold tracking-tight">
-                Just listed
-              </h2>
+    <>
+      <section className="on-dark overflow-hidden bg-accent text-white">
+        <div className="page grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:py-24">
+          <div>
+            <h1 className="text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              Buy it used. <span className="text-sun">Meet on campus.</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-lg text-white/85">
+              Buy books, gadgets and hostel essentials from students near you. Sellers are paid only after you collect
+              the item.
+            </p>
+            <HeroSearch />
+            <p className="mt-5 text-white/85">
+              Have something to sell?{" "}
               <Link
-                to="/products"
-                className="inline-flex items-center gap-1 py-1 font-medium text-accent hover:underline"
+                to="/user/dashboard/sell-product"
+                className="font-semibold text-sun underline-offset-4 hover:underline"
               >
-                See all
-                <ArrowRight size={18} aria-hidden="true" />
+                List it now
               </Link>
-            </div>
-            {status === "loading" ? <ProductGridSkeleton /> : <ProductGrid products={products.slice(0, 8)} />}
-          </section>
+            </p>
+          </div>
+          <div className="hidden lg:block">
+            <CodeTicket />
+          </div>
+        </div>
+      </section>
 
-          {categories.length > 0 && (
-            <section aria-labelledby="categories" className="mt-16">
-              <h2 id="categories" className="mb-5 text-2xl font-semibold tracking-tight">
-                Categories
-              </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {categories.map((category) => (
-                  <li key={category._id}>
-                    <Link
-                      to={`/products?category=${category._id}`}
-                      className="flex items-center gap-4 rounded-xl border border-line p-3 font-medium transition-colors hover:border-ink"
-                    >
-                      <img
-                        src={imageUrl(category.image?.url, 160)}
-                        alt=""
-                        loading="lazy"
-                        className="size-16 rounded-lg bg-surface object-cover"
-                      />
-                      {category.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+      <div className="page">
+        <section aria-labelledby="latest" className="pt-14">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 id="latest" className="text-3xl font-bold tracking-tight">
+              Just listed
+            </h2>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1 py-1 font-semibold text-accent hover:underline"
+            >
+              See all
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+          {status === "loading" && <ProductGridSkeleton />}
+          {status === "error" && (
+            <LoadError onRetry={reload}>Items could not be loaded. Check your connection.</LoadError>
           )}
-        </>
-      )}
+          {status === "ready" &&
+            (products.length > 0 ? (
+              <ProductGrid products={products} />
+            ) : (
+              <EmptyState
+                title="Nothing listed yet"
+                action={<ButtonLink to="/user/dashboard/sell-product">Sell an item</ButtonLink>}
+              >
+                Items from other students will appear here.
+              </EmptyState>
+            ))}
+        </section>
 
-      <PaymentSteps id="how-mobile" className="mt-16 lg:hidden" />
-    </div>
+        {categories.length > 0 && (
+          <section aria-labelledby="categories" className="mt-20">
+            <h2 id="categories" className="mb-6 text-3xl font-bold tracking-tight">
+              Find your thing
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category) => (
+                <li key={category._id}>
+                  <Link
+                    to={`/products?category=${category._id}`}
+                    className="flex items-center gap-4 rounded-xl bg-raised p-3 text-lg font-semibold transition-colors hover:bg-sun"
+                  >
+                    <img
+                      src={imageUrl(category.image?.url, 160)}
+                      alt=""
+                      loading="lazy"
+                      className="size-16 rounded-lg bg-surface object-cover"
+                    />
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="how" className="mt-20 rounded-2xl bg-accent-soft p-6 sm:p-10">
+          <h2 id="how" className="text-3xl font-bold tracking-tight">
+            How your payment is protected
+          </h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+            {STEPS.map(({ title, text }, index) => (
+              <li key={title}>
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 place-items-center rounded-full bg-sun text-lg font-bold"
+                >
+                  {index + 1}
+                </span>
+                <h3 className="mt-4 text-xl font-semibold">{title}</h3>
+                <p className="mt-1 text-ink/80">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </>
   );
 };
 

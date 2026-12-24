@@ -260,13 +260,70 @@ test("a user cannot delete someone else's wishlist item", async () => {
   await remove(owner).expect(200);
 });
 
+const browse = async (query = "", token) => {
+  const call = request(app).get(`${API}/product/get-products${query}`);
+  return (await (token ? call.set("Authorization", token) : call).expect(200)).body;
+};
+const namesOf = (body) => body.products.map((product) => product.name);
+
 test("search treats special characters as plain text", async () => {
   await addProduct({ name: "C++ book" });
   await addProduct({ name: "Lamp" });
-  const search = async (word) =>
-    (await request(app).get(`${API}/product/search/${encodeURIComponent(word)}`).expect(200)).body.data.length;
-  assert.equal(await search("c++"), 1);
-  assert.equal(await search(".*"), 0);
+  assert.equal((await browse("?q=c%2B%2B")).totalProducts, 1);
+  assert.equal((await browse("?q=.*")).totalProducts, 0);
+  assert.equal((await browse("?q[$ne]=x")).totalProducts, 2);
+});
+
+test("products are paged without gaps or repeats, with sold-out items last", async () => {
+  await addProduct({ name: "Gone", quantity: 0 });
+  for (let i = 0; i < 24; i++) await addProduct({ name: `Item ${i}` });
+
+  const pages = [await browse("?page=1"), await browse("?page=2"), await browse("?page=3")];
+  assert.deepEqual(pages.map((page) => page.products.length), [12, 12, 1]);
+  assert.equal(pages[0].totalPages, 3);
+  assert.equal(new Set(pages.flatMap(namesOf)).size, 25);
+  assert.equal(pages[0].products[0].name, "Item 23");
+  assert.deepEqual(namesOf(pages[2]), ["Gone"]);
+
+  assert.equal((await browse("?page=99")).page, 3);
+  assert.equal((await browse("?page=-1&limit=abc")).products.length, 12);
+  assert.equal((await browse("?limit=1000")).products.length, 25);
+});
+
+test("products can be filtered by category and sorted by price", async () => {
+  const category = new mongoose.Types.ObjectId();
+  await addProduct({ name: "Mid", price: 50, category });
+  await addProduct({ name: "Low", price: 10, category });
+  await addProduct({ name: "High", price: 90, category });
+  await addProduct({ name: "Other", price: 1 });
+  assert.deepEqual(namesOf(await browse(`?category=${category}&sort=low`)), ["Low", "Mid", "High"]);
+  assert.deepEqual(namesOf(await browse(`?category=${category}&sort=high`)), ["High", "Mid", "Low"]);
+  assert.equal((await browse("?category=not-an-id")).totalProducts, 0);
+});
+
+test("sellers do not see their own items when browsing, and only theirs in My listings", async () => {
+  const seller = await signUp("seller@test.dev");
+  await addProduct({ name: "Mine", createdBy: await userId("seller@test.dev") });
+  await addProduct({ name: "Theirs" });
+  assert.deepEqual(namesOf(await browse("", seller)), ["Theirs"]);
+  const { body } = await get("/product/user-products", seller).expect(200);
+  assert.deepEqual(namesOf(body), ["Mine"]);
+});
+
+test("only public results may be cached", async () => {
+  const token = await signUp("a@test.dev");
+  const guest = await request(app).get(`${API}/product/get-products`);
+  const member = await get("/product/get-products", token);
+  assert.match(guest.headers["cache-control"], /public/);
+  assert.match(guest.headers.vary, /Authorization/);
+  assert.match(member.headers["cache-control"], /no-store/);
+});
+
+test("a cart can refresh its items by ID", async () => {
+  const [a, b] = [await addProduct({ name: "A" }), await addProduct({ name: "B" })];
+  await addProduct({ name: "C" });
+  assert.deepEqual(namesOf(await browse(`?ids=${a.id},${b.id},bad`)).sort(), ["A", "B"]);
+  assert.deepEqual(namesOf(await browse("?ids=")), []);
 });
 
 test("the seller is paid, less the 5% fee, only after entering the buyer's code", async () => {

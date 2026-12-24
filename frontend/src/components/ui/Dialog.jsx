@@ -17,7 +17,7 @@ export const Dialog = ({ open, title, onClose, children }) => {
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-6 text-ink"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-raised p-6 text-ink"
     >
       <h2 id={titleId} className="text-lg font-semibold">
         {title}

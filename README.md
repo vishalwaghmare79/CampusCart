@@ -52,6 +52,9 @@ Either side can cancel before the handover. The stock goes back on sale and the 
 - Shared buttons, fields and dialogs, with colours and type set in one place (`frontend/src/index.css`)
 - Labelled controls, visible keyboard focus, native dialogs and support for reduced motion
 - Pages load on demand, and photos are resized and compressed for the screen
+- Two brand colours on soft neutrals, with body text contrast of at least 5:1
+- Search, filters, sorting and pagination run in MongoDB, backed by indexes, and stay in the page address
+- Built files are cached for a year, and public listings for 30 seconds
 
 ## Security
 

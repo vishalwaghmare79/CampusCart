@@ -8,7 +8,7 @@ import { buttonStyles } from "../components/ui/buttonStyles";
 
 const Count = ({ value }) =>
   value > 0 && (
-    <span className="absolute -right-1.5 -top-1.5 min-w-4.5 rounded-full bg-accent px-1 text-center text-xs font-semibold leading-4.5 text-white">
+    <span className="absolute -right-1.5 -top-1.5 min-w-4.5 rounded-full bg-sun px-1 text-center text-xs font-semibold leading-4.5 text-ink">
       {value}
     </span>
   );
@@ -18,7 +18,7 @@ const IconLink = ({ to, label, count = 0, icon: Icon, className = "" }) => (
     to={to}
     aria-label={count ? `${label}, ${count} ${count === 1 ? "item" : "items"}` : label}
     className={({ isActive }) =>
-      `grid size-11 place-items-center rounded-lg hover:bg-surface ${isActive ? "text-accent" : ""} ${className}`
+      `grid size-11 place-items-center rounded-lg hover:bg-white/10 ${isActive ? "text-sun" : ""} ${className}`
     }
   >
     <span className="relative">
@@ -52,13 +52,13 @@ const AccountMenu = ({ user, dashboard, onLogout }) => {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium hover:bg-surface"
+        className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium hover:bg-white/10"
       >
         <User size={20} strokeWidth={1.75} aria-hidden="true" />
         <span className="max-w-32 truncate">{user.name}</span>
       </button>
       {open && (
-        <div className="absolute right-0 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-white py-1">
+        <div className="absolute right-0 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-raised py-1 text-ink">
           <Link to={dashboard} onClick={() => setOpen(false)} className={itemClass}>
             {user.role === 1 ? "Admin" : "My account"}
           </Link>
@@ -106,8 +106,7 @@ const Navbar = () => {
   const dashboard = isAdmin ? "/admin/dashboard" : "/user/dashboard";
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const loginState = { from: pathname };
-  const textLink = ({ isActive }) =>
-    `rounded-lg px-3 py-2 font-medium hover:bg-surface ${isActive ? "text-accent" : ""}`;
+  const textLink = ({ isActive }) => `rounded-lg px-3 py-2 font-medium hover:bg-white/10 ${isActive ? "text-sun" : ""}`;
 
   const handleLogout = () => {
     logout();
@@ -118,15 +117,15 @@ const Navbar = () => {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-raised focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <header className="on-dark sticky top-0 z-40 bg-accent text-white">
         <div className="page flex h-16 items-center gap-2">
-          <Link to="/" className="mr-4 text-xl font-bold tracking-tight">
-            CampusCart
+          <Link to="/" className="mr-4 text-xl font-extrabold tracking-tight">
+            Campus<span className="text-sun">Cart</span>
           </Link>
           <nav aria-label="Main" className="hidden gap-1 md:flex">
             <NavLink to="/products" className={textLink}>
@@ -147,10 +146,10 @@ const Navbar = () => {
               <AccountMenu user={user} dashboard={dashboard} onLogout={handleLogout} />
             ) : (
               <div className="ml-2 hidden gap-2 md:flex">
-                <Link to="/login" state={loginState} className={buttonStyles("quiet")}>
+                <Link to="/login" state={loginState} className={buttonStyles("dark")}>
                   Log in
                 </Link>
-                <Link to="/register" className={buttonStyles("primary")}>
+                <Link to="/register" className={buttonStyles("sun")}>
                   Sign up
                 </Link>
               </div>
@@ -161,7 +160,7 @@ const Navbar = () => {
 
       <nav
         aria-label="Quick links"
-        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:hidden ${
           isAdmin ? "grid-cols-3" : "grid-cols-4"
         }`}
       >

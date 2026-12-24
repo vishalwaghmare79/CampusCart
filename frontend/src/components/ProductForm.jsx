@@ -119,7 +119,7 @@ const ProductForm = () => {
             {preview ? (
               <>
                 <img src={preview} alt="Your item" className="size-full object-cover" />
-                <span className="absolute bottom-3 rounded-md bg-white px-3 py-1.5 text-sm font-medium">
+                <span className="absolute bottom-3 rounded-md bg-raised px-3 py-1.5 text-sm font-medium">
                   Change photo
                 </span>
               </>

@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Field, PasswordField } from "../components/ui/Field";
+import useAuth from "../hooks/useAuth";
 import usePageTitle from "../hooks/usePageTitle";
 import AuthLayout, { authLinkClass } from "../layouts/AuthLayout";
-import { registerUser } from "../services/authService";
+import { loginUser, registerUser } from "../services/authService";
 import { getErrorMessage } from "../utils/errors";
 
 const Register = () => {
   usePageTitle("Create an account");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [busy, setBusy] = useState(false);
+  const { setAuth } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
@@ -21,11 +24,20 @@ const Register = () => {
     setBusy(true);
     try {
       await registerUser(form);
-      toast.success("Account created. Log in to continue.");
-      navigate("/login");
     } catch (error) {
       toast.error(getErrorMessage(error, "Sign-up failed. Check your connection and try again."));
       setBusy(false);
+      return;
+    }
+
+    try {
+      const { user, token } = await loginUser(form.email.trim(), form.password);
+      setAuth({ user, token });
+      toast.success("Welcome to CampusCart!");
+      navigate(location.state?.from || "/", { replace: true });
+    } catch {
+      toast.success("Account created. Log in to continue.");
+      navigate("/login", { state: location.state });
     }
   };
 
@@ -35,7 +47,7 @@ const Register = () => {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className={authLinkClass}>
+          <Link to="/login" state={location.state} className={authLinkClass}>
             Log in
           </Link>
         </>

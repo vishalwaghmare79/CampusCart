@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import useAuth from "../hooks/useAuth";
 import { deleteProduct, getUserProducts } from "../services/productService";
@@ -9,23 +9,26 @@ import { imageUrl } from "../utils/images";
 import PageHeader from "./PageHeader";
 import { ButtonLink } from "./ui/Button";
 import { ConfirmDialog } from "./ui/Dialog";
+import Pagination from "./ui/Pagination";
 import { EmptyState, Loading, LoadError } from "./ui/States";
 
 const ManageProducts = () => {
   const { auth } = useAuth();
   const isAdmin = auth.user.role === 1;
+  const [params] = useSearchParams();
+  const page = params.get("page") ?? "";
   const [state, setState] = useState({ status: "loading", products: [] });
   const [toDelete, setToDelete] = useState(null);
 
   const load = useCallback(async () => {
     setState({ status: "loading", products: [] });
     try {
-      const { products } = await getUserProducts(auth.token);
-      setState({ status: "ready", products });
+      const result = await getUserProducts({ page }, auth.token);
+      setState({ ...result, status: "ready" });
     } catch {
       setState({ status: "error", products: [] });
     }
-  }, [auth.token]);
+  }, [auth.token, page]);
 
   useEffect(() => {
     load();
@@ -34,11 +37,8 @@ const ManageProducts = () => {
   const handleDelete = async () => {
     try {
       await deleteProduct(toDelete._id);
-      setState((current) => ({
-        ...current,
-        products: current.products.filter((product) => product._id !== toDelete._id),
-      }));
       toast.success("Listing deleted");
+      load();
     } catch (error) {
       toast.error(getErrorMessage(error, "The listing could not be deleted."));
     }
@@ -99,6 +99,7 @@ const ManageProducts = () => {
           </li>
         ))}
       </ul>
+      <Pagination page={state.page} totalPages={state.totalPages} />
 
       <ConfirmDialog
         open={Boolean(toDelete)}
