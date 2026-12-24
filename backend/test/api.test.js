@@ -301,6 +301,24 @@ test("products can be filtered by category and sorted by price", async () => {
   assert.equal((await browse("?category=not-an-id")).totalProducts, 0);
 });
 
+test("listings include the category name, and the seller's name only for an admin", async () => {
+  await signUp("seller@test.dev");
+  const token = await signUp("admin@test.dev");
+  await User.updateOne({ email: "admin@test.dev" }, { role: 1 });
+  const createdBy = await userId("seller@test.dev");
+  const { insertedId } = await mongoose.connection.collection("categories").insertOne({ name: "Books", slug: "books" });
+  await addProduct({ name: "Old", createdBy });
+  await addProduct({ name: "New", createdBy, category: insertedId });
+
+  const [first, second] = (await browse()).products;
+  assert.deepEqual(first.category, { _id: String(insertedId), name: "Books" });
+  assert.equal(first.createdBy, String(createdBy));
+  assert.equal(second.category, null);
+
+  const { body } = await get("/product/user-products", token).expect(200);
+  assert.deepEqual(body.products[0].createdBy, { _id: String(createdBy), name: "Student" });
+});
+
 test("sellers do not see their own items when browsing, and only theirs in My listings", async () => {
   const seller = await signUp("seller@test.dev");
   await addProduct({ name: "Mine", createdBy: await userId("seller@test.dev") });

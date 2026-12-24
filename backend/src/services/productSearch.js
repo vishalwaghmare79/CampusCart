@@ -1,8 +1,11 @@
 import mongoose from "mongoose";
+import { Category } from "../models/categorySchema.Model.js";
 import { Product } from "../models/productSchema.Model.js";
+import { User } from "../models/UserSchema.Model.js";
 
 const DEFAULT_PAGE_SIZE = 12;
 const MAX_PAGE_SIZE = 48;
+const MAX_PAGE = 10_000;
 const MAX_IDS = 50;
 
 const SORTS = {
@@ -25,6 +28,20 @@ const objectId = (value) =>
 // Escaped so user input is matched as plain text, not run as a pattern.
 const containing = (value) => ({ $regex: value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" });
 
+// Replaces an ID with the ID and name of what it points to, or null if that is gone.
+const withName = (field, model) => [
+  {
+    $lookup: {
+      from: model.collection.name,
+      localField: field,
+      foreignField: "_id",
+      pipeline: [{ $project: { name: 1 } }],
+      as: field,
+    },
+  },
+  { $set: { [field]: { $ifNull: [{ $first: `$${field}` }, null] } } },
+];
+
 // Finds one page of listings. `scope` holds conditions the caller controls, such as the owner.
 export const searchProducts = async (query, scope = {}, { withSeller = false } = {}) => {
   const match = { ...scope };
@@ -41,25 +58,27 @@ export const searchProducts = async (query, scope = {}, { withSeller = false } =
   const limit = positiveInt(query.limit, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
   const sort = SORTS[text(query.sort)] ?? SORTS.newest;
 
-  const totalProducts = await Product.countDocuments(match);
+  const fetchPage = (page) =>
+    Product.aggregate([
+      { $match: match },
+      // Sold-out items always come last, whatever the sort order.
+      { $addFields: { soldOut: { $lte: ["$quantity", 0] } } },
+      { $sort: { soldOut: 1, ...sort } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+      { $project: { name: 1, price: 1, quantity: 1, pickupPoint: 1, category: 1, "image.url": 1, createdBy: 1 } },
+      ...withName("category", Category),
+      ...(withSeller ? withName("createdBy", User) : []),
+    ]);
+
+  // Each database trip adds a noticeable wait, so the count and the page are fetched together.
+  const requested = positiveInt(query.page, 1, MAX_PAGE);
+  const [totalProducts, products] = await Promise.all([Product.countDocuments(match), fetchPage(requested)]);
   const totalPages = Math.max(1, Math.ceil(totalProducts / limit));
-  const page = positiveInt(query.page, 1, totalPages);
+  if (requested <= totalPages) return { products, totalProducts, page: requested, totalPages };
 
-  const found = await Product.aggregate([
-    { $match: match },
-    // Sold-out items always come last, whatever the sort order.
-    { $addFields: { soldOut: { $lte: ["$quantity", 0] } } },
-    { $sort: { soldOut: 1, ...sort } },
-    { $skip: (page - 1) * limit },
-    { $limit: limit },
-    { $project: { name: 1, price: 1, quantity: 1, pickupPoint: 1, category: 1, "image.url": 1, createdBy: 1 } },
-  ]);
-
-  const products = await Product.populate(found, [
-    { path: "category", select: "name" },
-    ...(withSeller ? [{ path: "createdBy", select: "name" }] : []),
-  ]);
-  return { products, totalProducts, page, totalPages };
+  // The page no longer exists, for example after deleting its only item, so show the last one.
+  return { products: await fetchPage(totalPages), totalProducts, page: totalPages, totalPages };
 };
 
 // Looks up exact listings, so a saved cart can refresh its prices and stock.
