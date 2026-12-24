@@ -31,7 +31,7 @@ const SaleSection = ({ sale, onCancel }) => (
           <span className="font-medium">Pickup: </span>
           {sale.pickup?.at ? formatPickup(sale.pickup) : "waiting for the seller to suggest a place and time"}
         </p>
-        <div className="mt-4 rounded-xl bg-sun p-5">
+        <div className="mt-4 rounded-xl bg-accent-soft p-5">
           <p className="text-sm font-medium">Your handover code</p>
           <p className="mt-1 text-3xl font-bold tracking-[0.2em]">{sale.handoverCode}</p>
           <p className="mt-2 max-w-prose text-sm">

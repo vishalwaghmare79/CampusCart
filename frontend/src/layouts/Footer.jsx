@@ -5,13 +5,13 @@ const LINKS = [
 ];
 
 const Footer = () => (
-  <footer className="on-dark mt-20 bg-accent pb-20 text-white md:pb-0">
-    <div className="page flex flex-col gap-4 py-8 text-sm text-white/85 sm:flex-row sm:items-center sm:justify-between">
+  <footer className="mt-20 bg-accent-soft pb-20 md:pb-0">
+    <div className="page flex flex-col gap-4 py-8 text-sm text-ink/80 sm:flex-row sm:items-center sm:justify-between">
       <p>CampusCart, built by Vishal Waghmare</p>
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         {LINKS.map(({ label, href }) => (
           <li key={label}>
-            <a href={href} className="inline-block py-1 underline-offset-4 hover:text-white hover:underline">
+            <a href={href} className="inline-block py-1 underline-offset-4 hover:text-ink hover:underline">
               {label}
             </a>
           </li>

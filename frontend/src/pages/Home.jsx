@@ -39,7 +39,7 @@ const HeroSearch = () => {
           className="h-12 w-full rounded-lg bg-transparent pl-10 pr-2 text-ink placeholder:text-muted focus-visible:outline-accent"
         />
       </div>
-      <Button type="submit" variant="sun" className="shrink-0">
+      <Button type="submit" className="shrink-0">
         Search
       </Button>
     </form>
@@ -48,18 +48,21 @@ const HeroSearch = () => {
 
 // A picture of the pickup code a buyer gets. The steps below explain it in words.
 const CodeTicket = () => (
-  <div aria-hidden="true" className="ticket mx-auto w-full max-w-sm rotate-2 rounded-2xl bg-sun p-7 text-ink">
+  <div aria-hidden="true" className="ticket mx-auto w-full max-w-sm rotate-2 rounded-2xl bg-accent p-7 text-white">
     <p className="font-semibold">Your handover code</p>
     <p className="mt-3 flex gap-1.5">
       {"482913".split("").map((digit, index) => (
-        <span key={index} className="grid h-14 flex-1 place-items-center rounded-lg bg-raised text-3xl font-bold">
+        <span
+          key={index}
+          className="grid h-14 flex-1 place-items-center rounded-lg bg-raised text-3xl font-bold text-accent"
+        >
           {digit}
         </span>
       ))}
     </p>
-    <div className="mt-7 border-t-2 border-dashed border-ink/30 pt-6">
+    <div className="mt-7 border-t-2 border-dashed border-white/40 pt-6">
       <p className="text-2xl font-bold leading-snug tracking-tight">Check it first. Then share the code.</p>
-      <p className="mt-2 text-ink/80">The seller is paid when they enter it.</p>
+      <p className="mt-2 text-white/85">The seller is paid when they enter it.</p>
     </div>
   </div>
 );
@@ -71,22 +74,22 @@ const Home = () => {
 
   return (
     <>
-      <section className="on-dark overflow-hidden bg-accent text-white">
+      <section className="overflow-hidden bg-accent-soft">
         <div className="page grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:py-24">
           <div>
             <h1 className="text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-              Buy it used. <span className="text-sun">Meet on campus.</span>
+              Buy it used. <span className="text-accent">Meet on campus.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-lg text-white/85">
+            <p className="mt-5 max-w-lg text-lg text-ink/80">
               Buy books, gadgets and hostel essentials from students near you. Sellers are paid only after you collect
               the item.
             </p>
             <HeroSearch />
-            <p className="mt-5 text-white/85">
+            <p className="mt-5 text-ink/80">
               Have something to sell?{" "}
               <Link
                 to="/user/dashboard/sell-product"
-                className="font-semibold text-sun underline-offset-4 hover:underline"
+                className="font-semibold text-accent underline-offset-4 hover:underline"
               >
                 List it now
               </Link>
@@ -139,7 +142,7 @@ const Home = () => {
                 <li key={category._id}>
                   <Link
                     to={`/products?category=${category._id}`}
-                    className="flex items-center gap-4 rounded-xl bg-raised p-3 text-lg font-semibold transition-colors hover:bg-sun"
+                    className="flex items-center gap-4 rounded-xl bg-raised p-3 text-lg font-semibold transition-colors hover:bg-accent-soft"
                   >
                     <img
                       src={imageUrl(category.image?.url, 160)}
@@ -164,7 +167,7 @@ const Home = () => {
               <li key={title}>
                 <span
                   aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-full bg-sun text-lg font-bold"
+                  className="grid size-10 place-items-center rounded-full bg-accent text-lg text-white font-bold"
                 >
                   {index + 1}
                 </span>

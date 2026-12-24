@@ -161,7 +161,10 @@ const CartPage = () => {
           ))}
         </ul>
 
-        <section aria-labelledby="summary" className="self-start rounded-xl border border-line bg-raised p-6 lg:sticky lg:top-24">
+        <section
+          aria-labelledby="summary"
+          className="self-start rounded-xl border border-line bg-raised p-6 lg:sticky lg:top-24"
+        >
           <h2 id="summary" className="sr-only">
             Summary
           </h2>

@@ -5,21 +5,18 @@
   --font-sans: "Figtree Variable", system-ui, sans-serif;
 
   /* Soft neutrals: no pure white or black, so long reading is easier on the eyes. */
-  --color-canvas: #f1f4ec;
-  --color-raised: #fbfcf8;
-  --color-surface: #e4e9de;
-  --color-line: #d3dbce;
-  --color-field: #7c897f;
-  --color-ink: #1c2a24;
-  --color-muted: #51605a;
+  --color-canvas: #f4f6f9;
+  --color-raised: #fcfdfe;
+  --color-surface: #e4e9f1;
+  --color-line: #d3dae6;
+  --color-field: #7d8799;
+  --color-ink: #1c2433;
+  --color-muted: #525c6e;
 
-  /* The two brand colours. */
-  --color-accent: #12523f;
-  --color-accent-strong: #0b3e2f;
-  --color-accent-soft: #d8e8db;
-  --color-sun: #f4b63f;
-  --color-sun-strong: #e6a326;
-  --color-sun-soft: #fbe6b8;
+  /* The two brand colours: cobalt for actions, pale blue for areas. */
+  --color-accent: #2347a8;
+  --color-accent-strong: #193581;
+  --color-accent-soft: #dde7f8;
 
   --color-danger: #a92a22;
   --color-danger-soft: #f8e1dd;
@@ -47,21 +44,17 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus-color, var(--color-accent));
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
   dialog::backdrop {
-    background: rgb(11 62 47 / 0.55);
+    background: rgb(28 36 51 / 0.5);
   }
 }
 
 @utility page {
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
-}
-
-@utility on-dark {
-  --focus-color: var(--color-sun);
 }
 
 /* Punched notches where the ticket would tear. */

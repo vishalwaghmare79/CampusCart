@@ -8,7 +8,7 @@ import { buttonStyles } from "../components/ui/buttonStyles";
 
 const Count = ({ value }) =>
   value > 0 && (
-    <span className="absolute -right-1.5 -top-1.5 min-w-4.5 rounded-full bg-sun px-1 text-center text-xs font-semibold leading-4.5 text-ink">
+    <span className="absolute -right-1.5 -top-1.5 min-w-4.5 rounded-full bg-accent px-1 text-center text-xs font-semibold leading-4.5 text-white">
       {value}
     </span>
   );
@@ -18,7 +18,7 @@ const IconLink = ({ to, label, count = 0, icon: Icon, className = "" }) => (
     to={to}
     aria-label={count ? `${label}, ${count} ${count === 1 ? "item" : "items"}` : label}
     className={({ isActive }) =>
-      `grid size-11 place-items-center rounded-lg hover:bg-white/10 ${isActive ? "text-sun" : ""} ${className}`
+      `grid size-11 place-items-center rounded-lg hover:bg-raised/70 ${isActive ? "text-accent" : ""} ${className}`
     }
   >
     <span className="relative">
@@ -52,7 +52,7 @@ const AccountMenu = ({ user, dashboard, onLogout }) => {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium hover:bg-white/10"
+        className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium hover:bg-raised/70"
       >
         <User size={20} strokeWidth={1.75} aria-hidden="true" />
         <span className="max-w-32 truncate">{user.name}</span>
@@ -106,7 +106,8 @@ const Navbar = () => {
   const dashboard = isAdmin ? "/admin/dashboard" : "/user/dashboard";
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const loginState = { from: pathname };
-  const textLink = ({ isActive }) => `rounded-lg px-3 py-2 font-medium hover:bg-white/10 ${isActive ? "text-sun" : ""}`;
+  const textLink = ({ isActive }) =>
+    `rounded-lg px-3 py-2 font-medium hover:bg-raised/70 ${isActive ? "text-accent" : ""}`;
 
   const handleLogout = () => {
     logout();
@@ -122,10 +123,10 @@ const Navbar = () => {
         Skip to content
       </a>
 
-      <header className="on-dark sticky top-0 z-40 bg-accent text-white">
+      <header className="sticky top-0 z-40 bg-accent-soft">
         <div className="page flex h-16 items-center gap-2">
           <Link to="/" className="mr-4 text-xl font-extrabold tracking-tight">
-            Campus<span className="text-sun">Cart</span>
+            Campus<span className="text-accent">Cart</span>
           </Link>
           <nav aria-label="Main" className="hidden gap-1 md:flex">
             <NavLink to="/products" className={textLink}>
@@ -146,10 +147,10 @@ const Navbar = () => {
               <AccountMenu user={user} dashboard={dashboard} onLogout={handleLogout} />
             ) : (
               <div className="ml-2 hidden gap-2 md:flex">
-                <Link to="/login" state={loginState} className={buttonStyles("dark")}>
+                <Link to="/login" state={loginState} className={buttonStyles("quiet")}>
                   Log in
                 </Link>
-                <Link to="/register" className={buttonStyles("sun")}>
+                <Link to="/register" className={buttonStyles("primary")}>
                   Sign up
                 </Link>
               </div>
