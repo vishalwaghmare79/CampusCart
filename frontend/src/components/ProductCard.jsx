@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
-import useAuth from "../hooks/useAuth";
 import useWishlist from "../hooks/useWishlist";
 import { formatRupees } from "../utils/format";
 import { imageUrl } from "../utils/images";
 
 const ProductCard = ({ product, eager = false }) => {
-  const { auth } = useAuth();
   const { isSaved, toggleWishlist } = useWishlist();
   const { _id, name, price, image, pickupPoint, quantity } = product;
   const saved = isSaved(_id);
@@ -37,17 +35,15 @@ const ProductCard = ({ product, eager = false }) => {
       </h3>
       <p className="mt-1 text-lg font-semibold">{formatRupees(price)}</p>
       <p className="mt-0.5 truncate text-sm text-muted">{pickupPoint || "Campus pickup"}</p>
-      {auth.user?.role !== 1 && (
-        <button
-          type="button"
-          aria-pressed={saved}
-          aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
-          onClick={() => toggleWishlist(_id)}
-          className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-raised hover:text-accent"
-        >
-          <Heart size={20} strokeWidth={1.75} className={saved ? "fill-accent text-accent" : ""} aria-hidden="true" />
-        </button>
-      )}
+      <button
+        type="button"
+        aria-pressed={saved}
+        aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
+        onClick={() => toggleWishlist(_id)}
+        className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-raised hover:text-accent"
+      >
+        <Heart size={20} strokeWidth={1.75} className={saved ? "fill-accent text-accent" : ""} aria-hidden="true" />
+      </button>
     </article>
   );
 };

@@ -172,9 +172,7 @@ const CartPage = () => {
             <span className="font-medium">Total</span>
             <span className="text-2xl font-bold">{formatRupees(total)}</span>
           </p>
-          {auth.user?.role === 1 ? (
-            <p className="mt-5 text-muted">Admin accounts cannot buy items. Log in with a student account.</p>
-          ) : auth.user ? (
+          {auth.user ? (
             <Button className="mt-5 w-full" onClick={handleCheckout} disabled={paying || hasSoldOut}>
               {paying ? "Opening checkout..." : `Pay ${formatRupees(total)}`}
             </Button>

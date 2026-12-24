@@ -28,7 +28,7 @@ const IconLink = ({ to, label, count = 0, icon: Icon, className = "" }) => (
   </NavLink>
 );
 
-const AccountMenu = ({ user, dashboard, onLogout }) => {
+const AccountMenu = ({ user, onLogout }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const itemClass = "block w-full px-4 py-2.5 text-left hover:bg-surface";
@@ -59,9 +59,11 @@ const AccountMenu = ({ user, dashboard, onLogout }) => {
       </button>
       {open && (
         <div className="absolute right-0 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-raised py-1 text-ink">
-          <Link to={dashboard} onClick={() => setOpen(false)} className={itemClass}>
-            {user.role === 1 ? "Admin" : "My account"}
-          </Link>
+          {user.role !== 1 && (
+            <Link to="/user/dashboard" onClick={() => setOpen(false)} className={itemClass}>
+              My account
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -103,7 +105,6 @@ const Navbar = () => {
 
   const { user } = auth;
   const isAdmin = user?.role === 1;
-  const dashboard = isAdmin ? "/admin/dashboard" : "/user/dashboard";
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const loginState = { from: pathname };
   const textLink = ({ isActive }) =>
@@ -125,26 +126,28 @@ const Navbar = () => {
 
       <header className="sticky top-0 z-40 bg-accent-soft">
         <div className="page flex h-16 items-center gap-2">
-          <Link to="/" className="mr-4 text-xl font-extrabold tracking-tight">
+          <Link to={isAdmin ? "/admin/dashboard" : "/"} className="mr-4 text-xl font-extrabold tracking-tight">
             Campus<span className="text-accent">Cart</span>
           </Link>
-          <nav aria-label="Main" className="hidden gap-1 md:flex">
-            <NavLink to="/products" className={textLink}>
-              Browse
-            </NavLink>
-            {!isAdmin && (
+          {isAdmin ? (
+            <span className="font-medium text-muted">Admin</span>
+          ) : (
+            <nav aria-label="Main" className="hidden gap-1 md:flex">
+              <NavLink to="/products" className={textLink}>
+                Browse
+              </NavLink>
               <NavLink to="/user/dashboard/sell-product" className={textLink}>
                 Sell an item
               </NavLink>
-            )}
-          </nav>
+            </nav>
+          )}
           <div className="ml-auto flex items-center gap-1">
             {user && !isAdmin && (
               <IconLink to="/user/dashboard/wishlist" label="Wishlist" count={wishlist.length} icon={Heart} />
             )}
-            <IconLink to="/cart" label="Cart" count={cartCount} icon={ShoppingBag} />
+            {!isAdmin && <IconLink to="/cart" label="Cart" count={cartCount} icon={ShoppingBag} />}
             {user ? (
-              <AccountMenu user={user} dashboard={dashboard} onLogout={handleLogout} />
+              <AccountMenu user={user} onLogout={handleLogout} />
             ) : (
               <div className="ml-2 hidden gap-2 md:flex">
                 <Link to="/login" state={loginState} className={buttonStyles("quiet")}>
@@ -159,25 +162,22 @@ const Navbar = () => {
         </div>
       </header>
 
-      <nav
-        aria-label="Quick links"
-        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:hidden ${
-          isAdmin ? "grid-cols-3" : "grid-cols-4"
-        }`}
-      >
-        <Tab to="/" end label="Home" icon={Home} />
-        <Tab to="/products" label="Browse" icon={LayoutGrid} />
-        {!isAdmin && <Tab to="/user/dashboard/sell-product" label="Sell" icon={Plus} />}
-        {user ? (
-          <Tab
-            to={`${dashboard}/${isAdmin ? "manage-products" : "orders"}`}
-            label={isAdmin ? "Admin" : "Account"}
-            icon={User}
-          />
-        ) : (
-          <Tab to="/login" state={loginState} label="Log in" icon={User} />
-        )}
-      </nav>
+      {/* The dashboard has its own tabs, so admins do not need these. */}
+      {!isAdmin && (
+        <nav
+          aria-label="Quick links"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+          <Tab to="/" end label="Home" icon={Home} />
+          <Tab to="/products" label="Browse" icon={LayoutGrid} />
+          <Tab to="/user/dashboard/sell-product" label="Sell" icon={Plus} />
+          {user ? (
+            <Tab to="/user/dashboard/orders" label="Account" icon={User} />
+          ) : (
+            <Tab to="/login" state={loginState} label="Log in" icon={User} />
+          )}
+        </nav>
+      )}
     </>
   );
 };

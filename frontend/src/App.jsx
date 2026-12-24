@@ -7,6 +7,7 @@ import Footer from "./layouts/Footer";
 import Navbar from "./layouts/Navbar";
 import Home from "./pages/Home";
 import AdminProtectedLayout from "./routes/AdminProtectedLayout";
+import ShopLayout from "./routes/ShopLayout";
 import UserProtectedLayout from "./routes/UserProtectedLayout";
 
 // The home page loads first. Everything else is fetched when it is opened.
@@ -40,12 +41,14 @@ const App = () => (
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/products" element={<ProductPage />} />
-            <Route path="/products/productdetailspage/:id" element={<ProductDetailsPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route element={<ShopLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/products" element={<ProductPage />} />
+              <Route path="/products/productdetailspage/:id" element={<ProductDetailsPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+            </Route>
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
 

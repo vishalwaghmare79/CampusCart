@@ -67,7 +67,6 @@ const ProductDetailsPage = () => {
 
   const soldOut = product.quantity === 0;
   const isOwner = auth.user && product.createdBy === auth.user.id;
-  const isAdmin = auth.user?.role === 1;
   const inCart = cart.some((item) => item._id === product._id);
   const saved = isSaved(product._id);
 
@@ -112,17 +111,15 @@ const ProductDetailsPage = () => {
                 <Button onClick={handleAddToCart} disabled={soldOut} className="flex-1 sm:flex-none sm:px-10">
                   {soldOut ? "Sold out" : "Add to cart"}
                 </Button>
-                {!isAdmin && (
-                  <Button variant="secondary" aria-pressed={saved} onClick={() => toggleWishlist(product._id)}>
-                    <Heart
-                      size={20}
-                      strokeWidth={1.75}
-                      className={saved ? "fill-accent text-accent" : ""}
-                      aria-hidden="true"
-                    />
-                    {saved ? "Saved" : "Save"}
-                  </Button>
-                )}
+                <Button variant="secondary" aria-pressed={saved} onClick={() => toggleWishlist(product._id)}>
+                  <Heart
+                    size={20}
+                    strokeWidth={1.75}
+                    className={saved ? "fill-accent text-accent" : ""}
+                    aria-hidden="true"
+                  />
+                  {saved ? "Saved" : "Save"}
+                </Button>
               </>
             )}
           </div>

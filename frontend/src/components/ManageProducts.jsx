@@ -15,6 +15,7 @@ import { EmptyState, Loading, LoadError } from "./ui/States";
 const ManageProducts = () => {
   const { auth } = useAuth();
   const isAdmin = auth.user.role === 1;
+  const editPath = `/${isAdmin ? "admin" : "user"}/dashboard/update-product`;
   const [params] = useSearchParams();
   const page = params.get("page") ?? "";
   const [state, setState] = useState({ status: "loading", products: [] });
@@ -69,7 +70,7 @@ const ManageProducts = () => {
             />
             <div className="min-w-0 flex-1">
               <Link
-                to={`/products/productdetailspage/${product._id}`}
+                to={isAdmin ? `${editPath}/${product._id}` : `/products/productdetailspage/${product._id}`}
                 className="block truncate font-medium underline-offset-4 hover:underline"
               >
                 {product.name}
@@ -83,7 +84,7 @@ const ManageProducts = () => {
             <p className="font-semibold sm:w-24 sm:text-right">{formatRupees(product.price)}</p>
             <div className="flex w-full gap-1 pl-20 sm:w-auto sm:pl-0">
               <Link
-                to={`/${isAdmin ? "admin" : "user"}/dashboard/update-product/${product._id}`}
+                to={`${editPath}/${product._id}`}
                 className="-ml-3 rounded-lg px-3 py-2 font-medium hover:bg-surface sm:ml-0"
               >
                 Edit<span className="sr-only"> {product.name}</span>
