@@ -137,7 +137,7 @@ const Register = () => {
               alt="Campus Life"
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <div className="text-center text-white px-4">
                 <h2 className="text-2xl font-bold mb-2">
                   Buy and Sell on Campus
