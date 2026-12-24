@@ -403,3 +403,9 @@ test("a seller cannot buy their own item", async () => {
   const product = await addProduct({ createdBy: await userId("seller@test.dev") });
   await post("/order/create-order", { items: [{ productId: product.id, quantity: 1 }] }, seller).expect(400);
 });
+
+test("security headers let Razorpay open its payment popup", async () => {
+  const res = await request(app).get(`${API}/product/get-products`).expect(200);
+  assert.equal(res.headers["cross-origin-opener-policy"], "same-origin-allow-popups");
+  assert.equal(res.headers["x-content-type-options"], "nosniff");
+});

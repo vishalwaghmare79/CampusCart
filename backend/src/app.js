@@ -29,8 +29,17 @@ export const createApp = ({ authLimit = 100, resetLimit = 20 } = {}) => {
   // The API runs behind one hosting proxy, so rate limits must use the forwarded IP.
   app.set("trust proxy", 1);
 
-  // CSP is off because the page loads Razorpay Checkout and remote product images.
-  app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "cross-origin" } }));
+  app.use(
+    helmet({
+      // CSP is off because the page loads Razorpay Checkout and remote product images.
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      // Razorpay Checkout opens bank pages in a popup. Helmet's default, "same-origin",
+      // cuts Checkout off from that popup, so the payment fails on a blank page.
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    })
+  );
   app.use(cors());
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: true, limit: "100kb" }));
