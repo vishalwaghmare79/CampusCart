@@ -35,9 +35,11 @@ const productSchema = new mongoose.Schema(
         required: false,
       },
     },
-    shipping: {
-      type: Boolean,
-      default: false,
+    // Where on campus the seller prefers to meet. The seller confirms a place and time after a sale.
+    pickupPoint: {
+      type: String,
+      trim: true,
+      maxlength: 120,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

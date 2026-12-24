@@ -30,11 +30,9 @@ const ProductDetailsPage = () => {
   if (loading) return <div>Loading...</div>;
   if (!product) return <div>Product not found!</div>;
 
+  const soldOut = product.quantity === 0;
+
   const handleAddToCart = () => {
-    if (!product.shipping) {
-      toast.error("Shipping is not available for this product.");
-      return;
-    }
     addToCart(product);
     toast.success(`${product.name} added to cart!`);
   };
@@ -64,10 +62,12 @@ const ProductDetailsPage = () => {
         </p>
 
         <p className="text-sm mb-6">
-          {product.shipping ? (
-            <span className="text-green-500">Shipping Available</span>
+          {soldOut ? (
+            <span className="text-red-600">Sold out</span>
           ) : (
-            <span className="text-red-500">No Shipping</span>
+            <span className="text-gray-600">
+              Campus pickup{product.pickupPoint ? `: ${product.pickupPoint}` : ", arranged with the seller after you pay"}
+            </span>
           )}
         </p>
 
@@ -75,11 +75,11 @@ const ProductDetailsPage = () => {
           <button
             onClick={handleAddToCart}
             className={`flex items-center justify-center gap-2 py-3 px-6 rounded-lg transition-colors duration-300 ${
-              product.shipping
-                ? "bg-blue-500 text-white hover:bg-blue-600"
-                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+              soldOut
+                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                : "bg-blue-500 text-white hover:bg-blue-600"
             }`}
-            disabled={!product.shipping}
+            disabled={soldOut}
           >
             <FaShoppingCart className="w-6 h-6" />
             Add to Cart

@@ -104,7 +104,8 @@ const Home = () => {
         <ProductCard
           key={product._id}
           name={product.name}
-          shipping={product.shipping}
+          pickupPoint={product.pickupPoint}
+          quantity={product.quantity}
           image={product.image}
           _id={product._id}
           price={product.price}

@@ -20,7 +20,8 @@ const Wishlist = () => {
               <ProductCard
                 key={wishlistItem?._id} 
                 name={wishlistItem?.productId?.name}
-                shipping={wishlistItem?.productId?.shipping}
+                pickupPoint={wishlistItem?.productId?.pickupPoint}
+                quantity={wishlistItem?.productId?.quantity}
                 image={wishlistItem?.productId?.image}
                 _id={wishlistItem?.productId?._id} 
                 price={wishlistItem?.productId?.price}

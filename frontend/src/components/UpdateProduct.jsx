@@ -22,7 +22,7 @@ const UpdateProduct = () => {
   const [category, setCategory] = useState("");
   const [quantity, setQuantity] = useState("");
   const [image, setImage] = useState(null);
-  const [shipping, setShipping] = useState(false);
+  const [pickupPoint, setPickupPoint] = useState("");
   const [previewImage, setPreviewImage] = useState("");
 
   useEffect(() => {
@@ -36,7 +36,7 @@ const UpdateProduct = () => {
           setPrice(product.price);
           setCategory(product.category._id);
           setQuantity(product.quantity);
-          setShipping(product.shipping);
+          setPickupPoint(product.pickupPoint || "");
           setPreviewImage(product.image.url);
         }
 
@@ -67,7 +67,7 @@ const UpdateProduct = () => {
       productData.append("price", price);
       productData.append("category", category);
       productData.append("quantity", quantity);
-      productData.append("shipping", shipping);
+      productData.append("pickupPoint", pickupPoint);
       if (image) productData.append("image", image);
 
       const res = await updateProduct(id, productData);
@@ -202,21 +202,20 @@ const UpdateProduct = () => {
                 />
               </div>
 
-              {/* Shipping Option */}
+              {/* Pickup Place */}
               <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Shipping Available
+                <label htmlFor="pickupPoint" className="block text-sm font-medium text-gray-700">
+                  Preferred pickup place on campus (optional)
                 </label>
-                <Select
-                  className="w-full"
-                  placeholder="Select shipping option"
-                  size="large"
-                  onChange={(value) => setShipping(value === "true")}
-                  value={shipping ? "true" : "false"}
-                >
-                  <Option value="true">Yes</Option>
-                  <Option value="false">No</Option>
-                </Select>
+                <input
+                  id="pickupPoint"
+                  type="text"
+                  value={pickupPoint}
+                  maxLength={120}
+                  placeholder="Library main gate"
+                  onChange={(e) => setPickupPoint(e.target.value)}
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
 
               {/* Submit Button */}

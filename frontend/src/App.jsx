@@ -24,6 +24,7 @@ import UserDashboard from "./user-dashboard/UserDashboard";
 import Profile from "./user-dashboard/Profile";
 import ManageProducts from "./components/ManageProducts";
 import Orders from "./user-dashboard/Orders";
+import Sales from "./user-dashboard/Sales";
 import Wishlist from "./user-dashboard/Wishlist";
 import Sellproduct from "./user-dashboard/Sellproduct";
 import UpdateProduct from "./components/UpdateProduct";
@@ -78,6 +79,7 @@ const App = () => {
             <Route path="profile" element={<Profile />} />
             <Route path="manage-products" element={<ManageProducts />} />
             <Route path="orders" element={<Orders />} />
+            <Route path="sales" element={<Sales />} />
             <Route path="wishlist" element={<Wishlist />} />
             <Route path="sell-product" element={<Sellproduct />} />
             <Route path="update-product/:id" element={<UpdateProduct />} />

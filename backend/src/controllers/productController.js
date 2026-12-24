@@ -6,7 +6,7 @@ dotenv.config();
 
 export const createProductController = async (req, res) => {
   try {
-    const { name, price, description, category, quantity, shipping } = req.body;
+    const { name, price, description, category, quantity, pickupPoint } = req.body;
 
     const file = req.file;
     const userId = req.user._id;
@@ -38,7 +38,7 @@ export const createProductController = async (req, res) => {
       category,
       quantity,
       image,
-      shipping,
+      pickupPoint,
       createdBy: userId,
     });
 
@@ -61,7 +61,7 @@ export const createProductController = async (req, res) => {
 
 export const updateProductController = async (req, res) => {
   try {
-      const { name, price, description, category, quantity, shipping } = req.body;
+      const { name, price, description, category, quantity, pickupPoint } = req.body;
       const file = req.file;
       const userId = req.user._id;
       const userRole = req.user.role;
@@ -96,7 +96,7 @@ export const updateProductController = async (req, res) => {
               price,
               category,
               quantity,
-              shipping,
+              pickupPoint,
               image: updatedImage,
           },
           { returnDocument: "after", runValidators: true }

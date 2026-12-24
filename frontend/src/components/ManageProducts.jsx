@@ -63,7 +63,7 @@ const ManageProducts = () => {
                 Quantity
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
-                Shipping
+                Pickup place
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
@@ -99,11 +99,7 @@ const ManageProducts = () => {
                     {product.quantity}
                   </td>
                   <td className="px-4 py-4 text-sm text-gray-500 hidden md:table-cell">
-                    {product.shipping ? (
-                      <span className="text-green-500">Available</span>
-                    ) : (
-                      <span className="text-red-500">Not Available</span>
-                    )}
+                    {product.pickupPoint || "Arrange after sale"}
                   </td>
                   <td className="px-4 py-4 text-sm text-gray-500">
                     <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">

@@ -17,7 +17,7 @@ const SellProduct = () => {
   const [category, setCategory] = useState("");
   const [quantity, setQuantity] = useState("");
   const [image, setImage] = useState(null);
-  const [shipping, setShipping] = useState(false);
+  const [pickupPoint, setPickupPoint] = useState("");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -51,7 +51,7 @@ const SellProduct = () => {
       productData.append("price", price);
       productData.append("category", category);
       productData.append("quantity", quantity);
-      productData.append("shipping", shipping);
+      productData.append("pickupPoint", pickupPoint);
       productData.append("image", image);
 
       setLoading(true);
@@ -59,7 +59,7 @@ const SellProduct = () => {
 
       if (res.success) {
         toast.success(res.message);
-        navigate("/user/dashboard/my-products");
+        navigate("/user/dashboard/manage-products");
       } else {
         toast.error(res.message);
       }
@@ -175,18 +175,18 @@ const SellProduct = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Shipping Available
+                <label htmlFor="pickupPoint" className="block text-sm font-medium text-gray-700">
+                  Preferred pickup place on campus (optional)
                 </label>
-                <Select
-                  className="w-full"
-                  placeholder="Select shipping option"
-                  size="large"
-                  onChange={(value) => setShipping(value === "true")}
-                >
-                  <Option value="true">Yes</Option>
-                  <Option value="false">No</Option>
-                </Select>
+                <input
+                  id="pickupPoint"
+                  type="text"
+                  value={pickupPoint}
+                  maxLength={120}
+                  placeholder="Library main gate"
+                  onChange={(e) => setPickupPoint(e.target.value)}
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
 
               <div>

@@ -9,7 +9,8 @@ A marketplace where students buy and sell used books, gadgets and equipment.
 - List items for sale with photos, categories, price and stock
 - Browse by category, search, and save items to a wishlist
 - Cart and checkout with Razorpay (test mode)
-- Order history for buyers
+- Campus pickup, confirmed with a 6-digit handover code
+- My Orders for buyers and My Sales for sellers, with held and available balances
 - Password reset by email OTP
 - Admin tools for categories and products
 
@@ -22,6 +23,21 @@ A marketplace where students buy and sell used books, gadgets and equipment.
 | Database | MongoDB |
 | Services | Razorpay (payments), Cloudinary (images), Gmail (OTP emails) |
 | Tests | Node test runner, Supertest, in-memory MongoDB |
+
+## How protected payment works
+
+Two students who have never met need to trust each other. CampusCart holds the payment until both have done their part.
+
+1. The buyer pays. The money is recorded as **held**, and each seller in the cart gets a separate sale.
+2. The seller suggests a pickup place and time on campus.
+3. The buyer checks the item and tells the seller their 6-digit code.
+4. The seller enters the code. The money moves to the seller's balance, minus a 5% fee.
+
+Either side can cancel before the handover. The stock goes back on sale and the full amount is recorded as due to the buyer.
+
+**Money records.** Every payment, release and refund is one entry in an append-only, double-entry ledger, stored in whole paise. Each entry must add up to zero and has a unique key, so an event cannot be recorded twice. Status, stock and ledger change in a single MongoDB transaction.
+
+**Handover code.** The code is derived from the sale ID and a server secret, so it is never stored, and the seller's API never returns it. Five wrong codes lock the handover for 24 hours.
 
 ## How checkout works
 
@@ -36,11 +52,11 @@ A marketplace where students buy and sell used books, gadgets and equipment.
 - Reset codes are hashed, expire after 10 minutes, allow five attempts and work once
 - Resetting a password ends existing sessions
 - Sign-in and reset routes are rate limited
-- Users can change only their own listings and wishlist
+- Users can change only their own listings, sales and wishlist
 
 ## Run locally
 
-You need Node.js 20.19 or later and MongoDB.
+You need Node.js 20.19 or later and a MongoDB replica set, because payments use transactions. MongoDB Atlas works as it is. For a local server, start it with `mongod --replSet rs0` and run `rs.initiate()` once in `mongosh`.
 
 ```bash
 git clone https://github.com/vishalwaghmare79/CampusCart.git
@@ -71,5 +87,6 @@ The first run downloads a MongoDB test binary. No external accounts are needed.
 ## Known limits
 
 - Payment is confirmed by the browser after checkout. A Razorpay webhook would also cover buyers who close the page early.
-- Refunds are flagged, not sent automatically.
+- Seller payouts and refunds are recorded, not sent. Real payouts would need Razorpay Route and seller identity checks.
+- Sales that nobody completes stay open until someone cancels them.
 - The admin pages for managing orders and users are not built yet.

@@ -9,7 +9,7 @@ import PaymentSummary from "../components/PaymentSummary";
 function CartPage() {
   const { cart, removeFromCart, clearCart } = useCart();
   const auth = localStorage.getItem("auth");
-  const { token = null, user = null } = auth ? JSON.parse(auth) : {};
+  const { token = null } = auth ? JSON.parse(auth) : {};
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
@@ -81,8 +81,12 @@ function CartPage() {
         {cart.length > 0 && (
           <div className="md:col-span-1">
             <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-              <h2 className="text-xl font-bold mb-4">Shipping Address</h2>
-              <p>{user?.address || "No address saved. The seller will contact you to arrange delivery."}</p>
+              <h2 className="text-xl font-bold mb-4">How pickup works</h2>
+              <ol className="list-decimal pl-5 space-y-2 text-gray-700">
+                <li>Pay now. Your money is held, not sent to the seller.</li>
+                <li>The seller suggests a place and time on campus.</li>
+                <li>Check the item, then give the seller your 6-digit code to release the payment.</li>
+              </ol>
             </div>
             <PaymentSummary total={total} handlePayment={handlePayment} loading={loading} />
           </div>

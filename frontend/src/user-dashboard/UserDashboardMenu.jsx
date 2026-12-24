@@ -49,6 +49,13 @@ const UserDashboardMenu = () => {
             My Orders
           </NavLink>
           <NavLink
+            to="/user/dashboard/sales"
+            className="block p-2 bg-gray-700 rounded hover:bg-gray-600"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            My Sales
+          </NavLink>
+          <NavLink
             to="/user/dashboard/wishlist"
             className="block p-2 bg-gray-700 rounded hover:bg-gray-600"
             onClick={() => setIsMenuOpen(false)}

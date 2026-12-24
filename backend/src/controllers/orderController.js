@@ -4,6 +4,9 @@ import { razorpayInstance } from "../config/razorpay.js";
 import { safeEqual } from "../helpers/authHelper.js";
 import { Order } from "../models/orderSchema.Model.js";
 import { Product } from "../models/productSchema.Model.js";
+import { Sale } from "../models/saleSchema.Model.js";
+import { placePaidOrder, toPaise } from "../services/saleService.js";
+import { buyerView } from "./saleController.js";
 
 const MAX_ITEMS = 50;
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
@@ -34,9 +37,10 @@ export const createOrderController = async (req, res) => {
   let amount = 0;
   for (const product of products) {
     const quantity = quantities.get(product.id);
+    if (product.createdBy.equals(req.user._id)) return fail(res, 400, "You cannot buy your own item");
     if (product.quantity < quantity) return fail(res, 409, `Not enough stock for ${product.name}`);
     items.push({ productId: product._id, name: product.name, price: product.price, quantity });
-    amount += Math.round(product.price * 100) * quantity;
+    amount += toPaise(product.price) * quantity;
   }
 
   const payment = await razorpayInstance.orders.create({
@@ -59,25 +63,6 @@ export const createOrderController = async (req, res) => {
   });
 };
 
-// Takes stock for every item, or puts back what it took and returns false.
-const takeStock = async (items) => {
-  const taken = [];
-  for (const { productId, quantity } of items) {
-    const updated = await Product.updateOne(
-      { _id: productId, quantity: { $gte: quantity } },
-      { $inc: { quantity: -quantity } }
-    );
-    if (updated.modifiedCount === 0) {
-      for (const item of taken) {
-        await Product.updateOne({ _id: item.productId }, { $inc: { quantity: item.quantity } });
-      }
-      return false;
-    }
-    taken.push({ productId, quantity });
-  }
-  return true;
-};
-
 export const verifyPaymentController = async (req, res) => {
   const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } =
     req.body ?? {};
@@ -92,25 +77,14 @@ export const verifyPaymentController = async (req, res) => {
   if (!safeEqual(expected, signature)) return fail(res, 400, "Invalid Payment Signature!");
 
   const owned = { razorpayOrderId: orderId, user: String(req.user._id) };
-  const order = await Order.findOneAndUpdate(
-    { ...owned, status: "Pending Payment" },
-    { status: "Order Placed", paymentId },
-    { returnDocument: "after" }
-  );
-
-  if (!order) {
-    // A repeated callback must not take stock twice.
+  let result = await placePaidOrder(owned, paymentId);
+  if (result === "not-pending") {
+    // A repeated callback reports the first outcome and changes nothing.
     const existing = await Order.findOne(owned);
     if (!existing) return fail(res, 404, "Order not found");
-    if (existing.status === "Refund Due") {
-      return fail(res, 409, "An item sold out before your payment completed. A refund is due.");
-    }
-    return res.json({ success: true, message: "Order already placed." });
+    result = existing.status === "Refund Due" ? "sold-out" : "placed";
   }
-
-  if (!(await takeStock(order.items))) {
-    order.status = "Refund Due";
-    await order.save();
+  if (result === "sold-out") {
     return fail(res, 409, "An item sold out before your payment completed. A refund is due.");
   }
 
@@ -121,7 +95,15 @@ export const getOrderController = async (req, res) => {
   const orders = await Order.find({
     user: String(req.user._id),
     status: { $ne: "Pending Payment" },
-  }).sort({ createdAt: -1 });
+  })
+    .sort({ createdAt: -1 })
+    .lean();
 
-  res.json({ success: true, message: "Orders retrieved successfully", data: orders });
+  const sales = await Sale.find({ order: { $in: orders.map((order) => order._id) } }).populate("seller", "name");
+  const data = orders.map((order) => ({
+    ...order,
+    sales: sales.filter((sale) => sale.order.equals(order._id)).map(buyerView),
+  }));
+
+  res.json({ success: true, message: "Orders retrieved successfully", data });
 };

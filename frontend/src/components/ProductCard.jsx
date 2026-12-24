@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
 
 const ProductCard = ({
   name,
-  shipping,
+  pickupPoint,
+  quantity,
   image,
   _id,
   price,
@@ -15,15 +16,11 @@ const ProductCard = ({
   onAddToWishlist, 
   onRemove, 
 }) => {
-  const isShippingAvailable = shipping;
+  const soldOut = quantity === 0;
   const { addToCart } = useCart();
 
   const handleAddToCart = () => {
-    if (!isShippingAvailable) {
-      toast.error("Shipping is not available for this product.");
-      return;
-    }
-    addToCart({ _id, name, price, image, category, shipping }); 
+    addToCart({ _id, name, price, image, category }); 
     toast.success(`${name} added to cart!`);
   };
 
@@ -61,10 +58,10 @@ const ProductCard = ({
       <p className="text-sm text-gray-500">{category?.name}</p>
 
       <p className="text-sm mt-2">
-        {isShippingAvailable ? (
-          <span className="text-green-500">Shipping Available</span>
+        {soldOut ? (
+          <span className="text-red-600">Sold out</span>
         ) : (
-          <span className="text-red-500">No Shipping</span>
+          <span className="text-gray-600">Campus pickup{pickupPoint ? `: ${pickupPoint}` : ""}</span>
         )}
       </p>
 
@@ -78,11 +75,11 @@ const ProductCard = ({
         <button
           onClick={handleAddToCart}
           className={`w-1/2 flex items-center justify-center gap-2 py-2 px-4 rounded-lg transition-colors duration-300 ${
-            isShippingAvailable
-              ? "bg-blue-500 text-white hover:bg-blue-600"
-              : "bg-gray-300 text-gray-500 cursor-not-allowed"
+            soldOut
+              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+              : "bg-blue-500 text-white hover:bg-blue-600"
           }`}
-          disabled={!isShippingAvailable}
+          disabled={soldOut}
         >
           <FaShoppingCart className="w-5 h-5" />
           Add to Cart
