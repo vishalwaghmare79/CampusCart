@@ -1,0 +1,12 @@
+const VARIANTS = {
+  primary: "bg-accent text-white hover:bg-accent-strong",
+  secondary: "border border-field bg-white text-ink hover:border-ink",
+  danger: "bg-danger text-white hover:opacity-90",
+  quiet: "text-ink hover:bg-surface",
+};
+
+export const buttonStyles = (variant = "primary", className = "") =>
+  `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-center font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`;
+
+export const inputStyles =
+  "block min-h-11 w-full rounded-lg border border-field bg-white px-3 py-2 text-base text-ink placeholder:text-muted/70 hover:border-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/30";

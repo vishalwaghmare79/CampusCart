@@ -1,38 +1,39 @@
-import React from 'react';
-import useAuth from '../hooks/useAuth';
+import PageHeader from "../components/PageHeader";
+import { Button } from "../components/ui/Button";
+import useAuth from "../hooks/useAuth";
+import { authLinkClass } from "../layouts/AuthLayout";
+import { Link } from "react-router-dom";
 
 const Profile = () => {
-  const { auth } = useAuth();
-  const user = auth.user;
+  const { auth, logout } = useAuth();
+  const { name, email, phone, address } = auth.user;
+  const details = [
+    ["Name", name],
+    ["Email", email],
+    ["Phone", phone],
+    ["Address", address],
+  ].filter(([, value]) => value);
 
   return (
-    <div className="min-h-screen bg-gray-100 py-8 px-4">
-      <div className="max-w-3xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Profile</h1>
-        </div>
-
-        <div className="p-6">
-          <div className="flex flex-col items-center md:flex-row md:items-start space-y-6 md:space-y-0 md:space-x-6">
-            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg">
-              <img
-                src="https://via.placeholder.com/150" 
-                alt="Profile"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="text-xl md:text-2xl font-bold text-gray-800">
-                {user.name}
-              </h2>
-              <p className="text-gray-600 mt-2">{user.email}</p>
-              <p className="text-gray-600 mt-2">{user.address}</p>
-            </div>
+    <>
+      <PageHeader title="Profile" />
+      <dl className="max-w-xl divide-y divide-line border-y border-line">
+        {details.map(([label, value]) => (
+          <div key={label} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+            <dt className="text-muted">{label}</dt>
+            <dd className="break-words font-medium">{value}</dd>
           </div>
-        </div>
+        ))}
+      </dl>
+      <div className="mt-6 flex flex-wrap items-center gap-6">
+        <Button variant="secondary" onClick={logout}>
+          Log out
+        </Button>
+        <Link to="/forgot-password" className={authLinkClass}>
+          Change password
+        </Link>
       </div>
-    </div>
+    </>
   );
 };
 

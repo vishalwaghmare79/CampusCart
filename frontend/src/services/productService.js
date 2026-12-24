@@ -1,84 +1,26 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const PRODUCT_URL = `${import.meta.env.VITE_API_BASE_URL}/product`;
+const withToken = (token) => (token ? { headers: { Authorization: token } } : undefined);
 
-export const createProduct = async (productData) => {
+// These two report failure in the result, so pages can show a message instead of crashing.
+const read = async (path, token) => {
   try {
-    const res = await axios.post(
-      `${API_BASE_URL}/product/create-product`,
-      productData);
-    return res.data;
-  } catch (error) {
-    throw error;
+    return (await axios.get(`${PRODUCT_URL}${path}`, withToken(token))).data;
+  } catch {
+    return { success: false };
   }
 };
 
-export const getProductById = async ( id, token) => {
-  try {
-    const response = await axios.get(`${API_BASE_URL}/product/get-product/${id}`,{
-      headers: {
-        Authorization : token
-      }
-  });
-    return response.data; 
-  } catch (error) {
-    console.error("Error fetching products:", error);
-    return { success: false, message: "Failed to fetch products" };
-  }
-};
+export const getProductById = (id, token) => read(`/get-product/${id}`, token);
 
-export const getAllProducts = async (token) => {
-  try {
-    const response = await axios.get(`${API_BASE_URL}/product/get-products`,{
-      headers: {
-        Authorization : token
-      }
-  });
-    return response.data; 
-  } catch (error) {
-    console.error("Error fetching products:", error);
-    return { success: false, message: "Failed to fetch products" };
-  }
-};
+export const getAllProducts = (token) => read("/get-products", token);
 
-export const getProductsByCategory = async (categoryId, token) => {
-  const response = await axios.get(`${API_BASE_URL}/product/get-products/${categoryId}`);
-  return response.data;
-};
+export const getUserProducts = async (token) =>
+  (await axios.get(`${PRODUCT_URL}/user-products`, withToken(token))).data;
 
-export const getUserProducts = async (token) => {
-  
-  try {
-    const res = await axios.get(`${API_BASE_URL}/product/user-products`,{
-      headers: {
-        Authorization : token
-      }
-  });
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
-};
+export const createProduct = async (data) => (await axios.post(`${PRODUCT_URL}/create-product`, data)).data;
 
-export const updateProduct = async (id, productData) => {
-  try {
-    const res = await axios.put(
-      `${API_BASE_URL}/product/update-product/${id}`,
-      productData
-    );
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
-};
+export const updateProduct = async (id, data) => (await axios.put(`${PRODUCT_URL}/update-product/${id}`, data)).data;
 
-export const deleteProduct = async (id) => {
-  try {
-    const res = await axios.delete(
-      `${API_BASE_URL}/product/delete-product/${id}`
-    );
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
-};
+export const deleteProduct = async (id) => (await axios.delete(`${PRODUCT_URL}/delete-product/${id}`)).data;

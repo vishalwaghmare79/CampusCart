@@ -1,40 +1,63 @@
-import { useState, createContext, useEffect } from "react";
+import { useState, createContext, useEffect, useCallback } from "react";
 
 const CartContext = createContext();
 
+const readCart = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cart"));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
+
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState(() => {
-    const savedCart = localStorage.getItem("cart");
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
+  const [cart, setCart] = useState(readCart);
 
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
   // Returns false when the cart already has every unit in stock. The API checks stock again at payment.
-  const addToCart = (product, stock) => {
-    const inCart = cart.find((item) => item._id === product._id)?.quantity ?? 0;
+  const addToCart = ({ _id, name, price, image, quantity: stock }) => {
+    const inCart = cart.find((item) => item._id === _id)?.quantity ?? 0;
     if (inCart >= stock) return false;
 
-    setCart((prevCart) =>
+    setCart((items) =>
       inCart
-        ? prevCart.map((item) => (item._id === product._id ? { ...item, quantity: item.quantity + 1 } : item))
-        : [...prevCart, { ...product, quantity: 1 }]
+        ? items.map((item) => (item._id === _id ? { ...item, price, stock, quantity: item.quantity + 1 } : item))
+        : [...items, { _id, name, price, image, stock, quantity: 1 }],
     );
     return true;
   };
 
-  const removeFromCart = (productId) => {
-    setCart((prevCart) => prevCart.filter((item) => item._id !== productId));
-  };
+  const setQuantity = (id, quantity) =>
+    setCart((items) => items.map((item) => (item._id === id ? { ...item, quantity } : item)));
 
-  const clearCart = () => {
-    setCart([]);
-  };
+  const removeFromCart = (id) => setCart((items) => items.filter((item) => item._id !== id));
+
+  const clearCart = () => setCart([]);
+
+  // A saved cart can be days old, so prices and stock are refreshed from the current listings.
+  const syncCart = useCallback((products) => {
+    const current = new Map(products.map((product) => [product._id, product]));
+    setCart((items) =>
+      items.map((item) => {
+        const product = current.get(item._id);
+        const stock = product?.quantity ?? 0;
+        return {
+          ...item,
+          name: product?.name ?? item.name,
+          price: product?.price ?? item.price,
+          stock,
+          quantity: Math.max(1, Math.min(item.quantity, stock)),
+        };
+      }),
+    );
+  }, []);
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, clearCart }}>
+    <CartContext.Provider value={{ cart, addToCart, setQuantity, removeFromCart, clearCart, syncCart }}>
       {children}
     </CartContext.Provider>
   );

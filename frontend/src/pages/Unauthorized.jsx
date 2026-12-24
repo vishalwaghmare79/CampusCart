@@ -1,15 +1,18 @@
-import React from "react";
+import { ButtonLink } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/States";
+import usePageTitle from "../hooks/usePageTitle";
 
 const Unauthorized = () => {
+  usePageTitle("No access");
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6">
-    <div className="text-6xl font-bold text-red-500 mb-4">🚫</div>
-    <div className="text-2xl font-semibold text-gray-700 mb-2">
-      Unauthorized Access
-    </div>
-    <p className="text-gray-500 text-center mb-8">
-      You do not have permission to view this page.
-    </p>
+    <div className="page py-16">
+      <EmptyState
+        heading="h1"
+        title="You do not have access to this page"
+        action={<ButtonLink to="/">Go to home</ButtonLink>}
+      >
+        It is only for CampusCart admins.
+      </EmptyState>
     </div>
   );
 };

@@ -1,95 +1,77 @@
-import React from "react";
-import { FaHeart, FaShoppingCart, FaTrash } from "react-icons/fa";
-import { toast } from "react-toastify";
-import useCart from "../hooks/useCart";
 import { Link } from "react-router-dom";
+import { Heart } from "lucide-react";
+import useAuth from "../hooks/useAuth";
+import useWishlist from "../hooks/useWishlist";
+import { formatRupees } from "../utils/format";
+import { imageUrl } from "../utils/images";
 
-const ProductCard = ({
-  name,
-  pickupPoint,
-  quantity,
-  image,
-  _id,
-  price,
-  category,
-  isWishlist = false, 
-  onAddToWishlist, 
-  onRemove, 
-}) => {
+const ProductCard = ({ product, eager = false }) => {
+  const { auth } = useAuth();
+  const { isSaved, toggleWishlist } = useWishlist();
+  const { _id, name, price, image, pickupPoint, quantity } = product;
+  const saved = isSaved(_id);
   const soldOut = quantity === 0;
-  const { addToCart } = useCart();
-
-  const handleAddToCart = () => {
-    if (addToCart({ _id, name, price, image, category }, quantity)) {
-      toast.success(`${name} added to cart!`);
-    } else {
-      toast.info("Your cart already has all the available stock.");
-    }
-  };
-
-  const handleWishlistClick = () => {
-    if (isWishlist) {
-      onRemove();
-    } else {
-      onAddToWishlist();
-    }
-  };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 p-4 relative">
-      <img
-        src={image?.url}
-        alt={name}
-        className="w-full h-48 object-cover rounded-lg mb-4"
-      />
-
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-        <button
-          onClick={handleWishlistClick} 
-          className="p-2 text-gray-500 hover:text-red-500 transition-colors duration-300"
-        >
-          {isWishlist ? (
-            <FaTrash className="w-5 h-5" /> 
-          ) : (
-            <FaHeart className="w-5 h-5" /> 
-          )}
-        </button>
-      </div>
-
-      <p className="text-gray-600">{price} ₹</p>
-      <p className="text-sm text-gray-500">{category?.name}</p>
-
-      <p className="text-sm mt-2">
-        {soldOut ? (
-          <span className="text-red-600">Sold out</span>
-        ) : (
-          <span className="text-gray-600">Campus pickup{pickupPoint ? `: ${pickupPoint}` : ""}</span>
-        )}
-      </p>
-
-      <div className="mt-4 flex gap-2">
-        <Link
-          to={`/products/productdetailspage/${_id}`}
-          className="w-1/2 py-2 px-4 text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-100 transition"
-        >
-          View Details
-        </Link>
-        <button
-          onClick={handleAddToCart}
-          className={`w-1/2 flex items-center justify-center gap-2 py-2 px-4 rounded-lg transition-colors duration-300 ${
-            soldOut
-              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-              : "bg-blue-500 text-white hover:bg-blue-600"
+    <article className="group relative">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
+        <img
+          src={imageUrl(image?.url, 600)}
+          alt=""
+          loading={eager ? "eager" : "lazy"}
+          className={`size-full object-cover mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02] ${
+            soldOut ? "opacity-50" : ""
           }`}
-          disabled={soldOut}
-        >
-          <FaShoppingCart className="w-5 h-5" />
-          Add to Cart
-        </button>
+        />
+        {soldOut && (
+          <span className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-1 text-sm font-medium">Sold out</span>
+        )}
       </div>
-    </div>
+      <h3 className="mt-3 font-medium leading-snug">
+        {/* The stretched link makes the whole card clickable, with one link for screen readers. */}
+        <Link to={`/products/productdetailspage/${_id}`} className="line-clamp-2 after:absolute after:inset-0">
+          {name}
+        </Link>
+      </h3>
+      <p className="mt-1 text-lg font-semibold">{formatRupees(price)}</p>
+      <p className="mt-0.5 truncate text-sm text-muted">{pickupPoint || "Campus pickup"}</p>
+      {auth.user?.role !== 1 && (
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
+          onClick={() => toggleWishlist(_id)}
+          className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-white hover:text-accent"
+        >
+          <Heart size={20} strokeWidth={1.75} className={saved ? "fill-accent text-accent" : ""} aria-hidden="true" />
+        </button>
+      )}
+    </article>
   );
 };
+
+export const ProductGrid = ({ products }) => (
+  <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+    {/* The first row is usually on screen, so its photos load straight away. */}
+    {products.map((product, index) => (
+      <li key={product._id}>
+        <ProductCard product={product} eager={index < 4} />
+      </li>
+    ))}
+  </ul>
+);
+
+export const ProductGridSkeleton = ({ count = 8 }) => (
+  <div role="status" className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+    <span className="sr-only">Loading items...</span>
+    {Array.from({ length: count }, (_, index) => (
+      <div key={index} className="animate-pulse" aria-hidden="true">
+        <div className="aspect-square rounded-xl bg-surface" />
+        <div className="mt-3 h-4 w-3/4 rounded bg-surface" />
+        <div className="mt-2 h-5 w-1/3 rounded bg-surface" />
+      </div>
+    ))}
+  </div>
+);
 
 export default ProductCard;

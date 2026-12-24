@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useLayoutEffect } from "react";
+import { createContext, useState, useEffect, useLayoutEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
@@ -33,24 +33,20 @@ const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (auth.token) {      
-      axios.defaults.headers.common["Authorization"] = auth.token
+    if (auth.token) {
+      axios.defaults.headers.common["Authorization"] = auth.token;
       localStorage.setItem("auth", JSON.stringify(auth));
     } else {
       delete axios.defaults.headers.common["Authorization"];
       localStorage.removeItem("auth");
     }
-  }, [auth]);  
+  }, [auth]);
 
   const logout = () => {
     setAuth({ user: null, token: "" });
   };
 
-  return (
-    <AuthContext.Provider value={{ auth, setAuth, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ auth, setAuth, logout }}>{children}</AuthContext.Provider>;
 };
 
 export { AuthContext, AuthProvider };

@@ -1,39 +1,28 @@
-import React from "react";
+import PageHeader from "../components/PageHeader";
+import ProductCard from "../components/ProductCard";
+import { ButtonLink } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/States";
 import useWishlist from "../hooks/useWishlist";
-import ProductCard from "../components/ProductCard"; 
 
 const Wishlist = () => {
-  const { wishlist, removeFromWishlist } = useWishlist(); 
-
+  const { wishlist } = useWishlist();
   return (
-    <div className="min-h-screen bg-gray-100 py-8">
-      <div className="container mx-auto px-4">
-        <h1 className="text-3xl font-bold text-center mb-8">My Wishlist</h1>
-        {wishlist.length === 0 ? (
-          <div className="text-center text-gray-600">
-            <p>Your wishlist is empty.</p>
-            <p>Start adding products to see them here!</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {wishlist.map((wishlistItem) => (
-              <ProductCard
-                key={wishlistItem?._id} 
-                name={wishlistItem?.productId?.name}
-                pickupPoint={wishlistItem?.productId?.pickupPoint}
-                quantity={wishlistItem?.productId?.quantity}
-                image={wishlistItem?.productId?.image}
-                _id={wishlistItem?.productId?._id} 
-                price={wishlistItem?.productId?.price}
-                category={wishlistItem?.productId?.category}
-                isWishlist={true} 
-                onRemove={() => removeFromWishlist(wishlistItem?._id)} 
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    <>
+      <PageHeader title="Wishlist" />
+      {wishlist.length === 0 ? (
+        <EmptyState title="Nothing saved yet" action={<ButtonLink to="/products">Browse items</ButtonLink>}>
+          Tap the heart on an item to keep it here.
+        </EmptyState>
+      ) : (
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3">
+          {wishlist.map((item) => (
+            <li key={item._id}>
+              <ProductCard product={item.productId} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 };
 

@@ -1,143 +1,147 @@
-import React, { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Modal } from "antd";
+import PageHeader from "../components/PageHeader";
+import { Button } from "../components/ui/Button";
+import { ConfirmDialog, Dialog } from "../components/ui/Dialog";
+import { Field } from "../components/ui/Field";
+import { EmptyState, Loading, LoadError } from "../components/ui/States";
 import { createCategory, deleteCategory, getAllCategories, updateCategory } from "../services/categoryService";
-import CategoryForm from "./CategoryForm";
+import { getErrorMessage } from "../utils/errors";
+import { imageUrl } from "../utils/images";
+
+const CategoryForm = ({ category, onSaved }) => {
+  const [name, setName] = useState(category?.name ?? "");
+  const [image, setImage] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const data = new FormData();
+    data.append("name", name);
+    if (image) data.append("image", image);
+    setBusy(true);
+    try {
+      await (category ? updateCategory(category._id, data) : createCategory(data));
+      toast.success(category ? "Category updated" : "Category added");
+      onSaved();
+    } catch (error) {
+      toast.error(getErrorMessage(error, "The category could not be saved."));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+      <Field label="Name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required />
+      <Field
+        label={category ? "New photo (optional)" : "Photo"}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(event) => setImage(event.target.files[0])}
+        required={!category}
+      />
+      <Button type="submit" disabled={busy} className="w-full">
+        {busy ? "Saving..." : category ? "Save changes" : "Add category"}
+      </Button>
+    </form>
+  );
+};
 
 const ManageCategory = () => {
-    const [categories, setCategories] = useState([]);
-    const [name, setName] = useState("");
-    const [image, setImage] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selected, setSelected] = useState(null);
-    const [updateName, setUpdateName] = useState("");
-    const [updateImage, setUpdateImage] = useState(null);
-  
-    // Fetch all categories
-    const fetchCategories = async () => {
-      try {
-        const res = await getAllCategories();
-        if (res.success) {
-          setCategories(res.categories);
-        }
-      } catch (error) {
-        toast.error("Failed to load categories");
-      }
-    };
-  
-    useEffect(() => {
-      fetchCategories();
-    }, []);
-  
-    // Create a new category
-    const handleSubmit = async (e) => {
-      e.preventDefault();
-      if (!name || !image) {
-        return toast.error("Please provide category name and image");
-      }
-      try {
-        const formData = new FormData();
-        formData.append("name", name);
-        formData.append("image", image);
-  
-        const res = await createCategory(formData);
-        if (res.success) {
-          toast.success(res.message);
-          setName("");
-          setImage(null);
-          fetchCategories();
-        } else {
-          toast.error(res.message);
-        }
-      } catch (error) {
-        toast.error("Error creating category");
-      }
-    };
-  
-    // Update category
-    const handleUpdate = async (e) => {
-      e.preventDefault();
-      if (!selected) return;
-      
-      try {
-        const formData = new FormData();
-        formData.append("name", updateName);
-        if (updateImage) formData.append("image", updateImage);
-  
-        const res = await updateCategory(selected._id, formData);
-        if (res.success) {
-          toast.success(res.message);
-          setIsModalOpen(false);
-          setUpdateName("");
-          setUpdateImage(null);
-          fetchCategories();
-        } else {
-          toast.error(res.message);
-        }
-      } catch (error) {
-        toast.error("Error updating category");
-      }
-    };
-  
-    // Delete category
-    const handleDelete = async (id) => {
-      try {
-        const res = await deleteCategory(id);
-        if (res.success) {
-          toast.success(res.message);
-          fetchCategories();
-        } else {
-          toast.error(res.message);
-        }
-      } catch (error) {
-        toast.error("Error deleting category");
-      }
-    };
-  
-    return (
-      <div className="p-6">
-        <h1 className="text-2xl font-bold text-gray-700 mb-4">Manage Categories</h1>
-  
-        {/* Create Category Form */}
-        <div className="mb-6">
-          <CategoryForm handleSubmit={handleSubmit} value={name} setValue={setName} setImage={setImage} buttonName="Create Category" />
-        </div>
-  
-        {/* Category List */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories?.map((category) => (
-            <div key={category._id} className="bg-white shadow-md rounded-lg p-4 flex flex-col items-center space-y-3">
-              <img src={category.image.url} alt={category.name} className="w-32 h-32 object-cover rounded-lg" />
-              <h3 className="text-lg font-semibold">{category.name}</h3>
-              <div className="flex space-x-4">
-                <button
-                  onClick={() => {
-                    setIsModalOpen(true);
-                    setUpdateName(category.name);
-                    setUpdateImage(null);
-                    setSelected(category);
-                  }}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(category._id)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-  
-        {/* Update Category Modal */}
-        <Modal title="Edit Category" open={isModalOpen} onCancel={() => setIsModalOpen(false)} footer={null}>
-          <CategoryForm handleSubmit={handleUpdate} value={updateName} setValue={setUpdateName} setImage={setUpdateImage} buttonName="Update Category" />
-        </Modal>
-      </div>
-    );
-  }
-  
-  export default ManageCategory;
+  const [state, setState] = useState({ status: "loading", categories: [] });
+  // null when closed, {} for a new category, or the category being edited.
+  const [editing, setEditing] = useState(null);
+  const [toDelete, setToDelete] = useState(null);
+
+  const load = useCallback(async () => {
+    try {
+      const { categories } = await getAllCategories();
+      setState({ status: "ready", categories });
+    } catch {
+      setState({ status: "error", categories: [] });
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleDelete = async () => {
+    try {
+      await deleteCategory(toDelete._id);
+      toast.success("Category deleted");
+      await load();
+    } catch (error) {
+      toast.error(getErrorMessage(error, "The category could not be deleted."));
+    }
+  };
+
+  return (
+    <>
+      <PageHeader title="Categories" action={<Button onClick={() => setEditing({})}>Add category</Button>} />
+
+      {state.status === "loading" && <Loading />}
+      {state.status === "error" && <LoadError onRetry={load}>Categories could not be loaded.</LoadError>}
+      {state.status === "ready" && state.categories.length === 0 && (
+        <EmptyState title="No categories yet">Sellers need at least one category to list an item.</EmptyState>
+      )}
+
+      <ul className="divide-y divide-line border-line has-[li]:border-y">
+        {state.categories.map((category) => (
+          <li key={category._id} className="flex items-center gap-4 py-4">
+            <img
+              src={imageUrl(category.image?.url, 160)}
+              alt=""
+              className="size-14 shrink-0 rounded-lg bg-surface object-cover"
+            />
+            <p className="min-w-0 flex-1 font-medium">{category.name}</p>
+            <button
+              type="button"
+              onClick={() => setEditing(category)}
+              className="rounded-lg px-3 py-2 font-medium hover:bg-surface"
+            >
+              Edit<span className="sr-only"> {category.name}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setToDelete(category)}
+              className="rounded-lg px-3 py-2 font-medium text-danger hover:bg-danger-soft"
+            >
+              Delete<span className="sr-only"> {category.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <Dialog
+        open={Boolean(editing)}
+        title={editing?._id ? "Edit category" : "Add category"}
+        onClose={() => setEditing(null)}
+      >
+        <CategoryForm
+          category={editing?._id ? editing : null}
+          onSaved={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+        <Button variant="quiet" className="mt-2 w-full" onClick={() => setEditing(null)}>
+          Cancel
+        </Button>
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title="Delete this category?"
+        confirmLabel="Delete category"
+        cancelLabel="Keep it"
+        onConfirm={handleDelete}
+        onClose={() => setToDelete(null)}
+      >
+        Items in {toDelete?.name} will stay listed without a category. This cannot be undone.
+      </ConfirmDialog>
+    </>
+  );
+};
+
+export default ManageCategory;

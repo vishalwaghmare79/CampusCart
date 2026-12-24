@@ -18,7 +18,7 @@ A marketplace where students buy and sell used books, gadgets and equipment.
 
 | Part | Technology |
 |---|---|
-| Frontend | React 19, Vite, React Router, Context API, Tailwind CSS, Ant Design |
+| Frontend | React 19, Vite, React Router, Context API, Tailwind CSS |
 | Backend | Node.js, Express 5, Mongoose |
 | Database | MongoDB |
 | Services | Razorpay (payments), Cloudinary (images), Gmail (OTP emails) |
@@ -45,6 +45,13 @@ Either side can cancel before the handover. The stock goes back on sale and the 
 2. The API reads prices from the database, checks stock, creates a Razorpay order and saves a pending order.
 3. After payment, the API verifies Razorpay's signature and confirms the order once, even if the request repeats.
 4. Stock is reduced atomically. If the last item has already sold, the order is marked **Refund Due**.
+
+## Interface
+
+- Designed for phones first, with layouts checked from 320 px to 1280 px wide
+- Shared buttons, fields and dialogs, with colours and type set in one place (`frontend/src/index.css`)
+- Labelled controls, visible keyboard focus, native dialogs and support for reduced motion
+- Pages load on demand, and photos are resized and compressed for the screen
 
 ## Security
 
@@ -89,4 +96,4 @@ The first run downloads a MongoDB test binary. No external accounts are needed.
 - Payment is confirmed by the browser after checkout. A Razorpay webhook would also cover buyers who close the page early.
 - Seller payouts and refunds are recorded, not sent. Real payouts would need Razorpay Route and seller identity checks.
 - Sales that nobody completes stay open until someone cancels them.
-- The admin pages for managing orders and users are not built yet.
+- Admins can manage listings and categories, but not orders or users yet.

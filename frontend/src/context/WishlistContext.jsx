@@ -1,7 +1,8 @@
-import { useState, createContext, useEffect } from "react";
+import { useState, createContext, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
 import useAuth from "../hooks/useAuth";
 import { addToWishlist, fetchWishlist, removeFromWishlist } from "../services/wishlistServices";
+import { getErrorMessage } from "../utils/errors";
 
 const WishlistContext = createContext();
 
@@ -10,79 +11,43 @@ export const WishListProvider = ({ children }) => {
   const { token } = auth;
   const [wishlist, setWishlist] = useState([]);
 
-  // Fetch wishlist items
-  const fetchWishlistItems = async () => {
-    try {
-      if (!token) {
-        setWishlist([]); // Clear wishlist if no token
-        return;
-      }
-      const data = await fetchWishlist(token);
-      setWishlist(data); // Assuming the API returns the wishlist items directly
-    } catch (error) {
-      console.error("Error fetching wishlist items", error);
-      // An expired login is already reported by AuthContext.
-      if (error.response?.status !== 401) toast.error("Failed to fetch wishlist items");
+  const refresh = useCallback(async () => {
+    if (!token) {
+      setWishlist([]);
+      return;
     }
-  };
-
-  // Fetch wishlist on component mount and when token changes
-  useEffect(() => {
-    fetchWishlistItems();
+    try {
+      const items = await fetchWishlist(token);
+      // Items whose listing was deleted come back without a product.
+      setWishlist(items.filter((item) => item.productId));
+    } catch (error) {
+      // An expired login is already reported by AuthContext.
+      if (error.response?.status !== 401) toast.error("Your wishlist could not be loaded.");
+    }
   }, [token]);
 
-  // Add item to wishlist
-  const handleAddToWishlist = async (product) => {
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const isSaved = (productId) => wishlist.some((item) => item.productId._id === productId);
+
+  const toggleWishlist = async (productId) => {
+    if (!token) {
+      toast.info("Log in to save items.");
+      return;
+    }
+    const saved = wishlist.find((item) => item.productId._id === productId);
     try {
-      if (!token) {
-        toast.error("Please log in to add items to your wishlist.");
-        return;
-      }
-      const data = await addToWishlist(product, token);
-      toast.success(data.message);
-      fetchWishlistItems(); // Refetch wishlist to update the state
+      if (saved) await removeFromWishlist(saved._id);
+      else await addToWishlist(productId);
+      await refresh();
     } catch (error) {
-      if (error.response && error.response.status === 400) {
-        toast.info(error.response.data.message);
-      } else {
-        toast.error("Failed to add product to wishlist");
-      }
+      toast.error(getErrorMessage(error, "Your wishlist could not be updated."));
     }
   };
 
-  // Remove item from wishlist
-  const handleRemoveFromWishlist = async (wishlistItemId) => {
-    try {
-      if (!token) {
-        toast.error("Please log in to remove items from your wishlist.");
-        return;
-      }
-      const data = await removeFromWishlist(wishlistItemId, token);
-      toast.success(data.message);
-
-      // Update the wishlist state by filtering out the removed item
-      setWishlist((prevWishlist) =>
-        prevWishlist.filter((item) => item._id !== wishlistItemId)
-      );
-    } catch (error) {
-      console.error("Error removing item from wishlist:", error);
-      toast.error("Failed to remove item from wishlist");
-    }
-  };
-
-  return (
-    <WishlistContext.Provider
-      value={{
-        wishlist,
-        setWishlist,
-        fetchWishlist: fetchWishlistItems,
-        addToWishlist: handleAddToWishlist,
-        removeFromWishlist: handleRemoveFromWishlist,
-      }}
-    >
-      {children}
-    </WishlistContext.Provider>
-  );
+  return <WishlistContext.Provider value={{ wishlist, isSaved, toggleWishlist }}>{children}</WishlistContext.Provider>;
 };
 
 export { WishlistContext };

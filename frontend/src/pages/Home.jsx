@@ -1,129 +1,114 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { toast } from "react-toastify";
-import { getAllCategories } from "../services/categoryService";
-import { getAllProducts } from "../services/productService";
-import CategorySlider from "../components/CategorySlider";
-import ProductCard from "../components/ProductCard";
-import { useNavigate } from "react-router-dom";
-import Spinner from "../layouts/Spinner";
-import useWishlist from "../hooks/useWishlist";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { ProductGrid, ProductGridSkeleton } from "../components/ProductCard";
+import { ButtonLink } from "../components/ui/Button";
+import { LoadError } from "../components/ui/States";
+import useCatalog from "../hooks/useCatalog";
+import usePageTitle from "../hooks/usePageTitle";
+import { imageUrl } from "../utils/images";
+
+const STEPS = [
+  { title: "Pay online", text: "Your money is held by CampusCart, not sent to the seller." },
+  { title: "Meet on campus", text: "The seller picks a place and time. You check the item in person." },
+  { title: "Share your code", text: "Give the seller your 6-digit code. Only then do they get paid." },
+];
+
+const PaymentSteps = ({ id, className }) => (
+  <section aria-labelledby={id} className={`rounded-xl bg-accent-soft p-6 sm:p-8 ${className}`}>
+    <h2 id={id} className="text-xl font-semibold tracking-tight">
+      How your payment is protected
+    </h2>
+    <ol className="mt-5 space-y-4">
+      {STEPS.map(({ title, text }, index) => (
+        <li key={title} className="grid grid-cols-[1.5rem_1fr]">
+          <span className="font-semibold text-accent-strong" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div>
+            <h3 className="font-semibold">{title}</h3>
+            <p className="mt-0.5 text-ink/80">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
 
 const Home = () => {
-  const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
-  const { addToWishlist } = useWishlist();
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-
-  const fetchCategories = async () => {
-    try {
-      setLoading(true);
-      const res = await getAllCategories();
-      if (res.success) {
-        setCategories(res.categories);
-      }
-    } catch (error) {
-      toast.error("Failed to load categories");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const res = await getAllProducts();
-      if (res.success) {
-        setProducts(res.products.slice(0, 8));
-      }
-    } catch (error) {
-      toast.error("Failed to load products");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCategories();
-    fetchProducts();
-  }, []);
+  usePageTitle();
+  const { status, products, categories, reload } = useCatalog();
 
   return (
-    <>
-      <div
-        className="relative h-[50vh] flex flex-col items-center justify-center text-white px-6 bg-cover bg-center text-center"
-        style={{
-          backgroundImage:
-            "url('https://assets-global.website-files.com/6152909339c5938b8fdca638/63c4a8350d5e927d49ff9baa_OWE177_HERO_1200x674.jpg')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black opacity-50"></div>
-
-        <div className="relative z-10">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1 }}
-            className="text-5xl font-bold mb-4"
-          >
-            Welcome to CampusCart
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1 }}
-            className="text-lg mb-6"
-          >
-            Buy & sell pre-owned products and get a good amount with ease.
-          </motion.p>
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={() => navigate("/products")}
-            className="px-6 py-3 bg-orange-600 text-white font-semibold rounded-full shadow-md hover:bg-orange-700 transition"
-          >
-            Explore Now
-          </motion.button>
-        </div>
+    <div className="page">
+      <div className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_24rem]">
+        <section>
+          <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            Buy and sell used things on campus
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-muted">
+            Books, gadgets and hostel essentials from students near you. Sellers are paid only after you collect the
+            item.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <ButtonLink to="/products">Browse items</ButtonLink>
+            <ButtonLink to="/user/dashboard/sell-product" variant="secondary">
+              Sell an item
+            </ButtonLink>
+          </div>
+        </section>
+        <PaymentSteps id="how" className="hidden lg:block" />
       </div>
 
-      <div className="p-6">
-        <h1 className="text-2xl font-bold text-gray-700 mb-4">
-          Browse Categories
-        </h1>
-        {loading ? <Spinner /> : <CategorySlider categories={categories} />}
-      </div>
+      {status === "error" ? (
+        <LoadError onRetry={reload}>Items could not be loaded. Check your connection.</LoadError>
+      ) : (
+        <>
+          <section aria-labelledby="latest">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <h2 id="latest" className="text-2xl font-semibold tracking-tight">
+                Just listed
+              </h2>
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-1 py-1 font-medium text-accent hover:underline"
+              >
+                See all
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+            {status === "loading" ? <ProductGridSkeleton /> : <ProductGrid products={products.slice(0, 8)} />}
+          </section>
 
-      <div className="p-6">
-        <h1 className="text-2xl font-bold text-gray-700 mb-4">
-          Featured Products
-        </h1>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {products.map((product) => (
-        <ProductCard
-          key={product._id}
-          name={product.name}
-          pickupPoint={product.pickupPoint}
-          quantity={product.quantity}
-          image={product.image}
-          _id={product._id}
-          price={product.price}
-          category={product.category}
-          onAddToWishlist={() => addToWishlist(product)} 
-        />
-      ))}
-        </div>
-        <div className="flex justify-center mt-8">
-          <button
-            onClick={() => navigate("/products")}
-            className="px-6 py-3 bg-blue-500 text-white font-semibold rounded-lg shadow-md hover:bg-blue-600 transition"
-          >
-            Explore More
-          </button>
-        </div>
-      </div>
-    </>
+          {categories.length > 0 && (
+            <section aria-labelledby="categories" className="mt-16">
+              <h2 id="categories" className="mb-5 text-2xl font-semibold tracking-tight">
+                Categories
+              </h2>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {categories.map((category) => (
+                  <li key={category._id}>
+                    <Link
+                      to={`/products?category=${category._id}`}
+                      className="flex items-center gap-4 rounded-xl border border-line p-3 font-medium transition-colors hover:border-ink"
+                    >
+                      <img
+                        src={imageUrl(category.image?.url, 160)}
+                        alt=""
+                        loading="lazy"
+                        className="size-16 rounded-lg bg-surface object-cover"
+                      />
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+
+      <PaymentSteps id="how-mobile" className="mt-16 lg:hidden" />
+    </div>
   );
 };
 

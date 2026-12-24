@@ -7,5 +7,9 @@ export const formatPaise = (paise) =>
     maximumFractionDigits: 2,
   }).format(paise / 100);
 
+export const formatRupees = (rupees) => formatPaise(Math.round(rupees * 100));
+
+export const formatDate = (date) => new Date(date).toLocaleDateString("en-IN", { dateStyle: "medium" });
+
 export const formatPickup = ({ place, at }) =>
   `${place}, ${new Date(at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`;

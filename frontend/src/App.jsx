@@ -1,114 +1,82 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
-
-// Layouts
-import Navbar from "./layouts/Navbar";
+import { Loading } from "./components/ui/States";
 import Footer from "./layouts/Footer";
-
-// Pages
+import Navbar from "./layouts/Navbar";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ProductPage from "./pages/ProductPage";
-import CartPage from "./pages/CartPage";
-import Unauthorized from "./pages/Unauthorized";
-import NotFound from "./pages/NotFound";
-
-// Protected Routes Layouts
-import UserProtectedLayout from "./routes/UserProtectedLayout";
 import AdminProtectedLayout from "./routes/AdminProtectedLayout";
+import UserProtectedLayout from "./routes/UserProtectedLayout";
 
-// User Dashboard Components
-import UserDashboard from "./user-dashboard/UserDashboard";
-import Profile from "./user-dashboard/Profile";
-import ManageProducts from "./components/ManageProducts";
-import Orders from "./user-dashboard/Orders";
-import Sales from "./user-dashboard/Sales";
-import Wishlist from "./user-dashboard/Wishlist";
-import Sellproduct from "./user-dashboard/Sellproduct";
-import UpdateProduct from "./components/UpdateProduct";
+// The home page loads first. Everything else is fetched when it is opened.
+const ProductPage = lazy(() => import("./pages/ProductPage"));
+const ProductDetailsPage = lazy(() => import("./components/ProductDetailsPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const Unauthorized = lazy(() => import("./pages/Unauthorized"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ManageProducts = lazy(() => import("./components/ManageProducts"));
+const ProductForm = lazy(() => import("./components/ProductForm"));
+const Orders = lazy(() => import("./user-dashboard/Orders"));
+const Sales = lazy(() => import("./user-dashboard/Sales"));
+const Wishlist = lazy(() => import("./user-dashboard/Wishlist"));
+const Profile = lazy(() => import("./user-dashboard/Profile"));
+const ManageCategory = lazy(() => import("./admin-dashboard/ManageCategory"));
 
-// Admin Dashboard Components
-import AdminDashboard from "./admin-dashboard/AdminDashboard";
-import ManageCategory from "./admin-dashboard/ManageCategory";
-import ManageOrders from "./admin-dashboard/ManageOrders";
-import ManageUsers from "./admin-dashboard/ManageUsers";
-
-// Product Details
-import ProductDetailsPage from "./components/ProductDetailsPage";
-
-const App = () => {
-  return (
-    <Router>
-      {/* Toast Container */}
-      <ToastContainer
-        position="top-center"
-        autoClose={800}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
-
-      {/* Navbar */}
-      <Navbar />
-
-      {/* Routes */}
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/products" element={<ProductPage />} />
-        <Route
-          path="/products/productdetailspage/:id"
-          element={<ProductDetailsPage />}
-        />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/unauthorized" element={<Unauthorized />} />
-
-        {/* User Protected Routes */}
-        <Route path="/user" element={<UserProtectedLayout />}>
-          <Route path="dashboard" element={<UserDashboard />}>
-            <Route index element={<Profile />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="manage-products" element={<ManageProducts />} />
-            <Route path="orders" element={<Orders />} />
-            <Route path="sales" element={<Sales />} />
-            <Route path="wishlist" element={<Wishlist />} />
-            <Route path="sell-product" element={<Sellproduct />} />
-            <Route path="update-product/:id" element={<UpdateProduct />} />
-          </Route>
-        </Route>
-
-        {/* Admin Protected Routes */}
-        <Route path="/admin" element={<AdminProtectedLayout />}>
-          <Route path="dashboard" element={<AdminDashboard />}>
-            <Route index element={<Profile />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="manage-categories" element={<ManageCategory />} />
-            <Route path="manage-products" element={<ManageProducts />} />
-            <Route path="manage-orders" element={<ManageOrders />} />
-            <Route path="manage-users" element={<ManageUsers />} />
-            <Route path="update-product/:id" element={<UpdateProduct />} />
-          </Route>
-        </Route>
-
-        {/* 404 Not Found */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-
-      {/* Footer */}
-      <Footer />
-    </Router>
-  );
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 };
+
+const App = () => (
+  <Router>
+    <ScrollToTop />
+    <ToastContainer position="top-center" autoClose={4000} hideProgressBar limit={3} />
+    <div className="flex min-h-dvh flex-col">
+      <Navbar />
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/products" element={<ProductPage />} />
+            <Route path="/products/productdetailspage/:id" element={<ProductDetailsPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+
+            <Route path="/user/dashboard" element={<UserProtectedLayout />}>
+              <Route index element={<Navigate to="orders" replace />} />
+              <Route path="orders" element={<Orders />} />
+              <Route path="sales" element={<Sales />} />
+              <Route path="manage-products" element={<ManageProducts />} />
+              <Route path="sell-product" element={<ProductForm />} />
+              <Route path="update-product/:id" element={<ProductForm />} />
+              <Route path="wishlist" element={<Wishlist />} />
+              <Route path="profile" element={<Profile />} />
+            </Route>
+
+            <Route path="/admin/dashboard" element={<AdminProtectedLayout />}>
+              <Route index element={<Navigate to="manage-products" replace />} />
+              <Route path="manage-products" element={<ManageProducts />} />
+              <Route path="update-product/:id" element={<ProductForm />} />
+              <Route path="manage-categories" element={<ManageCategory />} />
+              <Route path="profile" element={<Profile />} />
+            </Route>
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <Footer />
+    </div>
+  </Router>
+);
 
 export default App;

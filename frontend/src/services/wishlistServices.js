@@ -3,11 +3,11 @@ import axios from "axios";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const fetchWishlist = async (token) => {
-  try {    
-    const { data } = await axios.get(`${API_BASE_URL}/wishlist/get-wishlist`,{
-        headers: {
-          Authorization : token
-        }
+  try {
+    const { data } = await axios.get(`${API_BASE_URL}/wishlist/get-wishlist`, {
+      headers: {
+        Authorization: token,
+      },
     });
     return data?.wishlistItems;
   } catch (error) {
@@ -29,7 +29,7 @@ export const addToWishlist = async (productId) => {
 };
 
 export const removeFromWishlist = async (wishlistItemId) => {
-  try {    
+  try {
     const { data } = await axios.delete(`${API_BASE_URL}/wishlist/remove-wishlist/${wishlistItemId}`);
     return data;
   } catch (error) {

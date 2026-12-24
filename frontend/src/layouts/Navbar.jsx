@@ -1,190 +1,185 @@
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Heart, Home, LayoutGrid, Plus, ShoppingBag, User } from "lucide-react";
 import useAuth from "../hooks/useAuth";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import useCart from "../hooks/useCart";
 import useWishlist from "../hooks/useWishlist";
+import { buttonStyles } from "../components/ui/buttonStyles";
 
-function Navbar() {
-  const location = useLocation();
+const Count = ({ value }) =>
+  value > 0 && (
+    <span className="absolute -right-1.5 -top-1.5 min-w-4.5 rounded-full bg-accent px-1 text-center text-xs font-semibold leading-4.5 text-white">
+      {value}
+    </span>
+  );
+
+const IconLink = ({ to, label, count = 0, icon: Icon, className = "" }) => (
+  <NavLink
+    to={to}
+    aria-label={count ? `${label}, ${count} ${count === 1 ? "item" : "items"}` : label}
+    className={({ isActive }) =>
+      `grid size-11 place-items-center rounded-lg hover:bg-surface ${isActive ? "text-accent" : ""} ${className}`
+    }
+  >
+    <span className="relative">
+      <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+      <Count value={count} />
+    </span>
+  </NavLink>
+);
+
+const AccountMenu = ({ user, dashboard, onLogout }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const itemClass = "block w-full px-4 py-2.5 text-left hover:bg-surface";
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => {
+      if (event.type === "keydown" ? event.key === "Escape" : !ref.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative hidden md:block">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium hover:bg-surface"
+      >
+        <User size={20} strokeWidth={1.75} aria-hidden="true" />
+        <span className="max-w-32 truncate">{user.name}</span>
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-white py-1">
+          <Link to={dashboard} onClick={() => setOpen(false)} className={itemClass}>
+            {user.role === 1 ? "Admin" : "My account"}
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+            className={itemClass}
+          >
+            Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Tab = ({ to, label, icon: Icon, end, state }) => (
+  <NavLink
+    to={to}
+    end={end}
+    state={state}
+    className={({ isActive }) =>
+      `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
+        isActive ? "text-accent" : "text-muted"
+      }`
+    }
+  >
+    <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+    {label}
+  </NavLink>
+);
+
+const Navbar = () => {
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false);
   const { auth, logout } = useAuth();
   const { wishlist } = useWishlist();
   const { cart } = useCart();
 
-  const toggleDropdown = () => {
-    setDropdownOpen((prev) => !prev);
-  };
+  const { user } = auth;
+  const isAdmin = user?.role === 1;
+  const dashboard = isAdmin ? "/admin/dashboard" : "/user/dashboard";
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const loginState = { from: pathname };
+  const textLink = ({ isActive }) =>
+    `rounded-lg px-3 py-2 font-medium hover:bg-surface ${isActive ? "text-accent" : ""}`;
 
-  const toggleMobileDropdown = () => {
-    setMobileDropdownOpen((prev) => !prev);
-  };
-
-  const handleLoginRedirect = () => {
-    navigate("/login", { state: { from: location.pathname } });
-  };
-
-  const handleDropdownItemClick = () => {
-    setDropdownOpen(false);
+  const handleLogout = () => {
+    logout();
+    navigate("/");
   };
 
   return (
     <>
-      {/* Desktop Navigation */}
-      <nav className="sticky top-0 z-50 w-full flex items-center justify-between p-4 bg-white shadow-md">
-        <h1 className="text-xl font-bold">
-          <NavLink to="/" className="text-blue-600 hover:text-blue-800">
-            Campus<span className="text-orange-500">Cart</span>
-          </NavLink>
-        </h1>
-        <div className="hidden md:block">
-          <ul className="flex space-x-6 justify-center items-center">
-          <li>
-              <NavLink to="/" className="text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/products" className="text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-                Search
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/user/dashboard/wishlist" className="relative text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-                Wishlist
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
-              {wishlist.length}
-            </span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/cart" className="relative text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-                Cart
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
-             {cart.length}
-            </span>
-              </NavLink>
-            </li>
-            <li className="relative">
-              {!auth?.user ? (
-                <>
-                  <NavLink to="/register" className="px-4 py-2 text-white bg-blue-600 rounded hover:bg-blue-700">
-                    Register
-                  </NavLink>
-                  <button onClick={handleLoginRedirect} className="px-4 py-2 ml-2 text-white bg-green-600 rounded hover:bg-green-700">
-                    Login
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button onClick={toggleDropdown} className="flex items-center text-gray-700 hover:text-blue-600">
-                    <span className="ml-1">
-                      {auth?.user?.name} <i className="ri-arrow-down-s-line"></i>
-                    </span>
-                  </button>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
 
-                  {dropdownOpen && (
-                    <ul className="absolute z-20 right-0 mt-2 w-48 bg-white border rounded shadow-lg">
-                      <li>
-                        <NavLink
-                          to={`/${auth?.user?.role === 1 ? "admin/dashboard" : "user/dashboard"}`}
-                          className="block px-4 py-2 text-gray-700 hover:bg-blue-100"
-                          onClick={handleDropdownItemClick}
-                        >
-                          Dashboard
-                        </NavLink>
-                      </li>
-                      <li>
-                        <NavLink
-                          onClick={() => {
-                            logout();
-                            handleDropdownItemClick();
-                          }}
-                          to="/login"
-                          className="block px-4 py-2 text-gray-700 hover:bg-blue-100"
-                        >
-                          Logout
-                        </NavLink>
-                      </li>
-                    </ul>
-                  )}
-                </>
-              )}
-            </li>
-          </ul>
-        </div>
-      </nav>
-
-      {/* Mobile Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 flex justify-around p-2 bg-white shadow-md md:hidden z-50">
-        <NavLink to="/" className="flex flex-col items-center text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-          <i className="ri-home-line text-2xl"></i>
-          <span className="text-xs">Home</span>
-        </NavLink>
-        <NavLink to="/products" className="flex flex-col items-center text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-          <i className="ri-search-line text-2xl"></i>
-          <span className="text-xs">Search</span>
-        </NavLink>
-        <NavLink to="/user/dashboard/wishlist" className="flex flex-col items-center text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-          <div className="relative">
-            <i className="ri-heart-line text-2xl"></i>
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
-              {wishlist.length}
-            </span>
-          </div>
-          <span className="text-xs">Wishlist</span>
-        </NavLink>
-        <NavLink to="/cart" className="flex flex-col items-center text-gray-700 hover:text-blue-600" activeClassName="text-blue-600">
-          <div className="relative">
-            <i className="ri-shopping-bag-line text-2xl"></i>
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
-              {cart.length}
-            </span>
-          </div>
-          <span className="text-xs">Cart</span>
-        </NavLink>
-        {!auth?.user ? (
-          <button onClick={handleLoginRedirect} className="flex flex-col items-center text-gray-700 hover:text-blue-600">
-            <i className="ri-user-line text-2xl"></i>
-            <span className="text-xs">Login</span>
-          </button>
-        ) : (
-          <>
-            <button onClick={toggleMobileDropdown} className="flex flex-col items-center text-gray-700 hover:text-blue-600">
-              <i className="ri-user-line text-2xl"></i>
-              <span className="text-xs">{auth?.user?.name}</span>
-            </button>
-            {mobileDropdownOpen && (
-              <ul className="absolute bottom-16 right-2 w-48 bg-white border rounded shadow-lg z-50">
-                <li>
-                  <NavLink
-                    to={`/${auth?.user?.role === 1 ? "admin/dashboard" : "user/dashboard"}`}
-                    className="block px-4 py-2 text-gray-700 hover:bg-blue-100"
-                    onClick={() => setMobileDropdownOpen(false)}
-                  >
-                    Dashboard
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    onClick={() => {
-                      logout();
-                      setMobileDropdownOpen(false);
-                    }}
-                    to="/login"
-                    className="block px-4 py-2 text-gray-700 hover:bg-blue-100"
-                  >
-                    Logout
-                  </NavLink>
-                </li>
-              </ul>
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
+        <div className="page flex h-16 items-center gap-2">
+          <Link to="/" className="mr-4 text-xl font-bold tracking-tight">
+            CampusCart
+          </Link>
+          <nav aria-label="Main" className="hidden gap-1 md:flex">
+            <NavLink to="/products" className={textLink}>
+              Browse
+            </NavLink>
+            {!isAdmin && (
+              <NavLink to="/user/dashboard/sell-product" className={textLink}>
+                Sell an item
+              </NavLink>
             )}
-          </>
+          </nav>
+          <div className="ml-auto flex items-center gap-1">
+            {user && !isAdmin && (
+              <IconLink to="/user/dashboard/wishlist" label="Wishlist" count={wishlist.length} icon={Heart} />
+            )}
+            <IconLink to="/cart" label="Cart" count={cartCount} icon={ShoppingBag} />
+            {user ? (
+              <AccountMenu user={user} dashboard={dashboard} onLogout={handleLogout} />
+            ) : (
+              <div className="ml-2 hidden gap-2 md:flex">
+                <Link to="/login" state={loginState} className={buttonStyles("quiet")}>
+                  Log in
+                </Link>
+                <Link to="/register" className={buttonStyles("primary")}>
+                  Sign up
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <nav
+        aria-label="Quick links"
+        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden ${
+          isAdmin ? "grid-cols-3" : "grid-cols-4"
+        }`}
+      >
+        <Tab to="/" end label="Home" icon={Home} />
+        <Tab to="/products" label="Browse" icon={LayoutGrid} />
+        {!isAdmin && <Tab to="/user/dashboard/sell-product" label="Sell" icon={Plus} />}
+        {user ? (
+          <Tab
+            to={`${dashboard}/${isAdmin ? "manage-products" : "orders"}`}
+            label={isAdmin ? "Admin" : "Account"}
+            icon={User}
+          />
+        ) : (
+          <Tab to="/login" state={loginState} label="Log in" icon={User} />
         )}
       </nav>
     </>
   );
-}
+};
 
 export default Navbar;
