@@ -25,3 +25,9 @@ export const registerUser = async (userData) => {
     throw error;
   }
 };
+
+export const requestPasswordReset = async (email) =>
+  (await axios.post(`${API_BASE_URL}/auth/reset-password`, { email })).data;
+
+export const setNewPassword = async ({ email, otp, password }) =>
+  (await axios.post(`${API_BASE_URL}/auth/reset-password/new-password`, { email, otp, password })).data;

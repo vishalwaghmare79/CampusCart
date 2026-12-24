@@ -409,3 +409,9 @@ test("security headers let Razorpay open its payment popup", async () => {
   assert.equal(res.headers["cross-origin-opener-policy"], "same-origin-allow-popups");
   assert.equal(res.headers["x-content-type-options"], "nosniff");
 });
+
+test("a login for a deleted account is rejected as expired", async () => {
+  const token = await signUp("a@test.dev");
+  await User.deleteOne({ email: "a@test.dev" });
+  await get("/order/get-order", token).expect(401);
+});

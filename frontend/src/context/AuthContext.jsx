@@ -1,5 +1,6 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect, useLayoutEffect } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 const AuthContext = createContext();
 
@@ -15,6 +16,21 @@ const getAuthFromLocalStorage = () => {
 
 const AuthProvider = ({ children }) => {
   const [auth, setAuth] = useState(getAuthFromLocalStorage());
+
+  // A layout effect, so this is ready before any page sends its first request.
+  useLayoutEffect(() => {
+    const interceptor = axios.interceptors.response.use(null, (error) => {
+      const usedToken = error.config?.headers?.Authorization;
+      const isCurrentLogin = usedToken && usedToken === getAuthFromLocalStorage().token;
+      const isAuthRequest = error.config?.url?.includes("/auth/");
+      if (error.response?.status === 401 && isCurrentLogin && !isAuthRequest) {
+        setAuth({ user: null, token: "" });
+        toast.info("Your login has expired. Please log in again.", { toastId: "login-expired" });
+      }
+      return Promise.reject(error);
+    });
+    return () => axios.interceptors.response.eject(interceptor);
+  }, []);
 
   useEffect(() => {
     if (auth.token) {      

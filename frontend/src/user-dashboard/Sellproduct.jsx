@@ -86,6 +86,7 @@ const SellProduct = () => {
                   placeholder="Select a category"
                   size="large"
                   showSearch
+                  optionFilterProp="children"
                   onChange={(value) => setCategory(value)}
                 >
                   {categories.map((item) => (

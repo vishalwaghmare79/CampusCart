@@ -33,8 +33,11 @@ const ProductDetailsPage = () => {
   const soldOut = product.quantity === 0;
 
   const handleAddToCart = () => {
-    addToCart(product);
-    toast.success(`${product.name} added to cart!`);
+    if (addToCart(product, product.quantity)) {
+      toast.success(`${product.name} added to cart!`);
+    } else {
+      toast.info("Your cart already has all the available stock.");
+    }
   };
 
   return (

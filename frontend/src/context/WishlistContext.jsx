@@ -1,12 +1,13 @@
 import { useState, createContext, useEffect } from "react";
 import { toast } from "react-toastify";
+import useAuth from "../hooks/useAuth";
 import { addToWishlist, fetchWishlist, removeFromWishlist } from "../services/wishlistServices";
 
 const WishlistContext = createContext();
 
 export const WishListProvider = ({ children }) => {
-  const auth = localStorage.getItem("auth");
-  const token = auth ? JSON.parse(auth).token : null;
+  const { auth } = useAuth();
+  const { token } = auth;
   const [wishlist, setWishlist] = useState([]);
 
   // Fetch wishlist items
@@ -20,7 +21,8 @@ export const WishListProvider = ({ children }) => {
       setWishlist(data); // Assuming the API returns the wishlist items directly
     } catch (error) {
       console.error("Error fetching wishlist items", error);
-      toast.error("Failed to fetch wishlist items");
+      // An expired login is already reported by AuthContext.
+      if (error.response?.status !== 401) toast.error("Failed to fetch wishlist items");
     }
   };
 

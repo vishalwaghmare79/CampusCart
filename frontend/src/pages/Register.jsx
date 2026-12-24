@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
+import { getErrorMessage } from "../utils/errors";
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -32,7 +33,7 @@ const Register = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error("Something went wrong");
+      toast.error(getErrorMessage(error, "Something went wrong. Please try again."));
     }
   };
 
@@ -59,7 +60,7 @@ const Register = () => {
                   type="text"
                   id="name"
                   value={name}
-                  onChange={(e) => setName(e.target.value.trim())}
+                  onChange={(e) => setName(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-white text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Enter your name"
                   required
@@ -89,9 +90,10 @@ const Register = () => {
                   type="password"
                   id="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value.trim())}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-white text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter your password"
+                  minLength={8}
+                  placeholder="At least 8 characters"
                   required
                 />
               </div>
@@ -104,7 +106,7 @@ const Register = () => {
                   type="password"
                   id="confirmPassword"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value.trim())}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-white text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Confirm your password"
                   required

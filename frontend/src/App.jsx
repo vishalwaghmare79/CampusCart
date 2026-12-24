@@ -10,6 +10,7 @@ import Footer from "./layouts/Footer";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import ProductPage from "./pages/ProductPage";
 import CartPage from "./pages/CartPage";
 import Unauthorized from "./pages/Unauthorized";
@@ -64,6 +65,7 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/products" element={<ProductPage />} />
         <Route
           path="/products/productdetailspage/:id"

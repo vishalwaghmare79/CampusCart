@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { toast } from "react-toastify";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useAuth from './../hooks/useAuth';
 import { loginUser } from "../services/authService";
+import { getErrorMessage } from "../utils/errors";
 
 const Login = () => {
 
@@ -30,7 +31,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error("Something went wrong");
+      toast.error(getErrorMessage(error, "Something went wrong. Please try again."));
     }
   };
 
@@ -69,11 +70,14 @@ const Login = () => {
                 type="password"
                 id="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value.trim())}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg bg-white text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter your password"
                 required
               />
+              <Link to="/forgot-password" className="inline-block mt-2 text-sm text-blue-600 hover:underline">
+                Forgot password?
+              </Link>
             </div>
 
             <button

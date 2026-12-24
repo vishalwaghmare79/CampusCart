@@ -20,8 +20,11 @@ const ProductCard = ({
   const { addToCart } = useCart();
 
   const handleAddToCart = () => {
-    addToCart({ _id, name, price, image, category }); 
-    toast.success(`${name} added to cart!`);
+    if (addToCart({ _id, name, price, image, category }, quantity)) {
+      toast.success(`${name} added to cart!`);
+    } else {
+      toast.info("Your cart already has all the available stock.");
+    }
   };
 
   const handleWishlistClick = () => {

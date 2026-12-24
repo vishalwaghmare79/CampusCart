@@ -105,6 +105,7 @@ const UpdateProduct = () => {
                   placeholder="Select a category"
                   size="large"
                   showSearch
+                  optionFilterProp="children"
                   onChange={(value) => setCategory(value)}
                   value={category}
                 >
